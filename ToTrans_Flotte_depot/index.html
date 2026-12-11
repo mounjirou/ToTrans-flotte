@@ -300,6 +300,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13.5px}
 .dp-sign{margin-top:auto;border-top:1px dashed #9aa5b1;padding-top:3px;font-size:10.5px;color:#777;min-height:60px}
 .dp-f{margin-top:14px;font-size:10px;color:#777;text-align:center}
 @page da{size:A4 portrait;margin:12mm}
+@page fg{size:A4 portrait;margin:8mm 9mm}
 .gp{font-size:12px;line-height:1.5}.gp p{margin:0 0 5px}
 .gp-h{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border-bottom:3px solid #1f3864;padding-bottom:8px;margin-bottom:8px}
 .gp-t{text-align:center}.gp-t h1{margin:0;font-family:var(--f-display);font-size:20px;letter-spacing:.04em;color:#1f3864}.gp-conf{font-style:italic;font-size:11px;color:#555}
@@ -318,6 +319,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13.5px}
 @media print{
   body.print-da .app,body.print-da #modal,body.print-da #toast{display:none!important}
   body.print-da #daPrint{display:block;page:da}
+  body.print-fg #daPrint{page:fg}
   body.print-da{background:#fff}
 }
 /* demandes d'achat */
@@ -369,6 +371,101 @@ body.authmode .side{display:none} body.authmode .app{grid-template-columns:minma
 .ugrid select{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:5px 7px}
 .ucard footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:900px){.syncbox{flex-direction:row;flex-wrap:wrap;align-items:center;margin:0;padding:6px max(12px,env(safe-area-inset-left,0px)) 8px;border-top:1px solid rgba(255,255,255,.15)}.who{display:none}}
+/* --- Fiche générale garage (v14) --- */
+.fg-num{font-family:var(--f-mono);font-size:.8em;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 8px;white-space:nowrap}
+.fgsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fgsteps li{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;min-width:0}
+.fgsteps li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--ink-3);font-size:13px}
+.fgsteps li.done b{background:var(--ok);color:var(--ok-bg)}.fgsteps li.cur{border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--navy)}.fgsteps li.cur b{background:var(--navy);color:var(--navy-ink)}
+.fgsteps li.lock{color:var(--ink-3)}
+.fgtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--navy);margin-top:4px}
+.fgtab{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--line);border-bottom:0;background:var(--surface-2);color:var(--ink-2);border-radius:8px 8px 0 0;padding:10px 14px;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:44px}
+.fgtab.on{background:var(--navy);color:var(--navy-ink);border-color:var(--navy)}.fgtab:disabled{opacity:.55;cursor:not-allowed}
+.fgti{font-size:11.5px;font-weight:700;background:rgba(127,127,127,.18);border-radius:10px;padding:1px 7px}.fgti.ok{background:var(--ok-bg);color:var(--ok)}.fgti.bad{background:var(--bad-bg);color:var(--bad)}
+.fgbody{display:flex;flex-direction:column;gap:14px}
+.fgbody .fg,.fgbody .fg3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px}
+.fgbody .fg .full{grid-column:1/-1}.fgbody .f.err input{border-color:var(--bad);background:var(--bad-bg)}
+.fgout{display:block;padding:9px 10px;border-radius:6px;background:var(--surface-2);font-weight:700}
+.fglocked{opacity:.65}
+.fgnext{margin-top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fgerr{border:1px solid var(--bad);background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 12px;font-size:13.5px;align-self:stretch}.fgerr ul{margin:4px 0 0 18px;padding:0}
+.fgradio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.fgrb{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:8px;padding:8px 10px 8px 34px;position:relative;cursor:pointer}
+.fgrb input{position:absolute;left:10px;top:11px;width:auto}.fgrb small{color:var(--ink-3)}.fgrb.on{border-color:var(--navy);background:var(--surface-2)}.fgrb.sec.on{border-color:var(--bad);background:var(--bad-bg)}
+.fgdeps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.fgsw{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;min-height:48px}
+.fgsw input{position:absolute;opacity:0;width:1px;height:1px}
+.fgswt{flex:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .15s}.fgswt::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.fgsw input:checked+.fgswt{background:var(--ok)}.fgsw input:checked+.fgswt::after{left:21px}.fgsw input:focus-visible+.fgswt{outline:2px solid var(--focus);outline-offset:2px}
+.fgsw small{margin-left:auto;font-weight:700;color:var(--ink-3)}
+.fghead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.fghead h3{margin:0}.fgprog{font-size:13px;color:var(--ink-2)}
+.fglegend{font-size:12.5px;color:var(--ink-2);margin:10px 0 6px}.fglegend span{font-weight:700;border-radius:4px;padding:0 5px}
+.sOK{color:var(--ok)}.sAR{color:var(--bad)}.sF{color:#1f4f9a}.fgsecl{background:#ffd6e7;color:#7a0040}
+.fgtw{border:1px solid var(--line);border-radius:8px}
+.fgck{width:100%;border-collapse:collapse}.fgck th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--line)}
+.fgck td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.fgck td.n,.fgck th.n{width:34px;text-align:center;font-weight:700}
+.fgcell{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fgck td.fgpl{width:42%}
+.fggrp td{background:var(--surface-2);font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.fgck tr.sec td{background:#ffe3ee}.fgck tr.sec.ar td{background:#ffc9dc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fgck tr.sec td{background:#4a1f33}:root:not([data-theme="light"]) .fgck tr.sec.ar td{background:#6a2240}:root:not([data-theme="light"]) .fgsecl{background:#4a1f33;color:#ffb3cf}}
+.fgsec{font-size:10px;font-weight:800;color:#a3004f;border:1px solid #a3004f;border-radius:3px;padding:0 4px;letter-spacing:.04em}
+.fgchef{font-size:10px;font-weight:800;color:#1f4f9a;border:1px solid #1f4f9a;border-radius:3px;padding:0 4px}
+.fgst{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.fgst button{font:inherit;font-weight:800;min-width:48px;min-height:40px;border:0;border-right:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink-3)}
+.fgst button:last-child{border-right:0}
+.fgst button.sOK.on{background:#17663a;color:#fff}.fgst button.sAR.on{background:#b00020;color:#fff}.fgst button.sF.on{background:#1f4f9a;color:#fff}
+.fgobs{flex:1 1 180px;min-width:150px}.fgsc .fgobs{width:100%}.fgobs.need{border-color:var(--bad);background:var(--bad-bg)}
+.fgalert{border-left:5px solid #2f6fd6;background:var(--surface);border-radius:8px;padding:10px 14px;font-size:14px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fgalert.crit{border-left-color:#b00020;background:var(--bad-bg);color:var(--bad)}.fgalert ul{margin:4px 0 0 18px;padding:0}
+.fgbatt{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700;color:var(--ink)}.fgbatt input{width:22px;height:22px}
+.fgchefbox{margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}.fgchefbox.need{border-color:var(--bad)}
+.fgvisa{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.fgcb{display:flex;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}.fgcb input{width:22px;height:22px;flex:none}.fgcb.need{border-color:var(--bad);background:var(--bad-bg)}
+.fgpt{width:100%;border-collapse:collapse;min-width:860px}.fgpt th{font-size:12px;text-align:left;color:var(--ink-3);padding:6px;border-bottom:1px solid var(--line)}.fgpt td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.fgpt .n{text-align:right;white-space:nowrap}.fgpt td input,.fgpt td select{width:100%;min-width:70px}.fgpt tfoot td{font-weight:800;background:#fff6d6;color:#1a1400}
+.fgfin{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-items:start}@media(max-width:900px){.fgfin{grid-template-columns:1fr}}
+.fgrec{width:100%;border-collapse:collapse}.fgrec th,.fgrec td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-weight:500}.fgrec td.n{text-align:right;font-variant-numeric:tabular-nums}
+.fgrec tr.tot th,.fgrec tr.tot td{background:var(--navy);color:var(--navy-ink);font-weight:800;font-size:15px}
+.fgsc{width:100%;border-collapse:collapse}.fgsc th{text-align:left;font-size:12px;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--line)}.fgsc td{padding:6px 8px;border-bottom:1px solid var(--line)}.fgsc .n{width:34px;text-align:center;font-weight:700}
+.fgst.yn button{min-width:58px}.fgst.yn button.sOK.on{background:#17663a;color:#fff}.fgst.yn button.sAR.on{background:#b00020;color:#fff}
+.fgsigs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.fgsigc{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:130px}.fgsigc.ok{border-color:var(--ok)}
+.fgsigt{font-weight:800;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.fgvisas{display:flex;flex-direction:column;font-size:12.5px;color:var(--ink-3)}.fgvisas .ok{color:var(--ok);font-weight:600}
+.fgsigd{display:flex;flex-direction:column;gap:2px}.fgsigd img{max-width:100%;height:54px;object-fit:contain;align-self:flex-start;background:#fff;border-radius:4px}.fgsigd small{color:var(--ink-3)}
+.fgexit{margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.btn.big{font-size:16px;padding:12px 20px}.btn.ok:disabled{opacity:.45;cursor:not-allowed}
+.sgpad{width:100%;height:140px;border:1px dashed var(--ink-3);border-radius:8px;background:#fff;touch-action:none}
+@media (max-width:900px){.fgsteps{grid-template-columns:repeat(5,minmax(44px,1fr))}.fgsteps li span{display:none}.fgsteps li{justify-content:center}.fgsteps li.cur span{display:none}}
+@media (max-width:640px){.fgtab{padding:8px 10px;font-size:13px}.fgcell{flex-direction:column;align-items:stretch}.fgcell .fgobs{flex:none}.fgcell .fgst{align-self:flex-start}.fgck td.fgpl{width:auto}.fgck td{padding:6px 5px}.fgobs{min-width:0}}
+/* PDF officiel */
+.fpw{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:10px;line-height:1.3}
+.fp{break-after:page;page-break-after:always;display:flex;flex-direction:column;gap:5px;min-height:272mm}.fp:last-child{break-after:auto;page-break-after:auto}
+.fp-h{display:grid;grid-template-columns:118px 1fr 150px;gap:8px;align-items:center;border-bottom:3px solid #1f3864;padding-bottom:5px}
+.fp-h img{width:118px;height:auto}.fp-t{text-align:center}.fp-t h1{margin:1px 0;font-size:14px;color:#1f3864;letter-spacing:.03em}.fp-co{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#555}
+.fp-st{font-weight:700;font-size:11px;background:#1f3864;color:#fff;display:inline-block;padding:2px 10px;border-radius:3px}
+.fp-n{font-size:9.5px;border:1px solid #1f3864;padding:3px 6px;display:flex;flex-direction:column;gap:1px}.fp-n b{font-family:monospace;font-size:10.5px}.fp-pg{font-weight:700;text-align:right;border-top:1px solid #9aa5b1;margin-top:2px}
+.fpw h2{font-size:11.5px;color:#1f3864;margin:4px 0 0;text-transform:uppercase;letter-spacing:.05em}
+.fpw table{width:100%;border-collapse:collapse}
+.fp-kv th,.fp-kv td,.fp-ck th,.fp-ck td{border:1px solid #8c97a4;padding:2.5px 5px;text-align:left;vertical-align:top}
+.fp-ck tbody td{padding:1.5px 5px;line-height:1.2}.fp-sig{break-inside:avoid}
+.fp-kv th{background:#eef1f5;font-weight:700;width:17%;white-space:nowrap}
+.fp-ck thead th{background:#1f3864;color:#fff;font-size:9.5px}.fp-ck .c{text-align:center;width:24px}.fp-ck .r{text-align:right;white-space:nowrap}.fp-ck td.fp-s{font-weight:800;font-size:11px}
+.fp-g td{background:#dfe5ee;font-weight:700;text-transform:uppercase;font-size:8.5px;letter-spacing:.05em;padding:1px 5px!important}
+.fpw .fp-rose,.fpw .fp-rose td{background:#ffd6e7!important}
+.fp-box{border:1px solid #8c97a4;padding:4px 6px;min-height:40px}.fp-lab{font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#3d4955}
+.fp-cb{font-size:13px}.fp-leg{font-size:9.5px;border:1px solid #c9d1db;background:#f6f8fa;padding:4px 6px}
+.fp-alert{border:2px solid #2f6fd6;padding:4px 7px;font-size:10px}.fp-alert.crit{border-color:#b00020;color:#7a0010;background:#fff0f2}
+.fp-nc{border:2px dashed #8c97a4;padding:6px;text-align:center;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.06em}
+.fp-visas{display:flex;gap:8px;justify-content:flex-end}.fp-visas .fp-sig{width:46%}
+.fp-sigs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fp-sig{border:1px solid #8c97a4;padding:4px 6px;display:flex;flex-direction:column;gap:1px;min-height:92px}
+.fp-sgt{font-weight:700;border-bottom:1px solid #8c97a4;padding-bottom:2px;margin-bottom:2px;font-size:9.5px;text-transform:uppercase}
+.fp-sgi{margin-top:auto;border-top:1px dashed #8c97a4;min-height:40px;display:flex;align-items:center}.fp-sgi img{max-height:40px;max-width:100%}.fp-val{color:#17663a;font-weight:700;font-size:9.5px}
+.fp-2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px;align-items:start}.fp-2>div{display:flex;flex-direction:column;gap:5px}
+.fp-rec th{width:auto}.fp-rec .r{text-align:right;white-space:nowrap}.fp-tot th,.fp-tot td{background:#1f3864!important;color:#fff;font-weight:800;font-size:11px}
+.fp-f{margin-top:auto;font-size:8.5px;color:#666;text-align:center;border-top:1px solid #c9d1db;padding-top:2px}
+.fp-empty{display:block;min-height:18px}
+
 </style>
 </head>
 <body>
@@ -443,12 +540,13 @@ const DEFAULT_PARAMS={
     etatsConteneur:["BON ÉTAT","À INSPECTER","ENDOMMAGÉ"],
     statutsChauffeur:["ACTIF","EN CONGÉ","SUSPENDU","INACTIF"],
     permis:["B","C","C1","CE","D"],
+    mecaniciens:[],chefsAtelier:[],
     cargaisons:["Conteneur 20'","Conteneur 40'","Marchandises générales","Vivres / denrées","Ciment","Matériaux de construction","Hydrocarbures","Produits frigorifiques"],
   },
   entretiens:[{type:"Vidange",km:10000,jours:180},{type:"Filtres",km:20000,jours:365},{type:"Freins",km:30000,jours:null},{type:"Pneus",km:60000,jours:null},{type:"Batterie",km:null,jours:730},{type:"Suspension",km:50000,jours:365},{type:"Graissage",km:5000,jours:30},{type:"Autre entretien",km:null,jours:null}],
   documents:[{nom:"Assurance",obligatoire:true},{nom:"Vignette",obligatoire:true},{nom:"Carte grise",obligatoire:true},{nom:"Carte bleue / autorisation de transport",obligatoire:true},{nom:"Visite technique",obligatoire:true},{nom:"Autre autorisation",obligatoire:false}],
 };
-const LIST_LABELS={activites:"Types de missions (activités)",localisations:"Localisations",typesVehicule:"Types de véhicules",proprietaires:"Propriétaires",garages:"Garages",classifPanne:"Classification des pannes",categoriesPanne:"Catégories de panne (rapport)",fournisseurs:"Fournisseurs (demandes d'achat)",motifsSS:"Motifs « sans solution »",dispoPiece:"Disponibilité de la pièce",decisions:"Décisions de la Direction",origines:"Origines de maintenance",typesMaintenance:"Types de maintenance",gravite:"Gravité des accidents",responsabilite:"Responsabilité",statutsDossier:"Statuts dossier accident",reforme:"Décision de réforme",remplacement:"Décision de remplacement",typesConteneur:"Types de conteneur",etatsConteneur:"États du conteneur",statutsChauffeur:"Statuts chauffeur",permis:"Types de permis",cargaisons:"Types de cargaison"};
+const LIST_LABELS={activites:"Types de missions (activités)",localisations:"Localisations",typesVehicule:"Types de véhicules",proprietaires:"Propriétaires",garages:"Garages",classifPanne:"Classification des pannes",categoriesPanne:"Catégories de panne (rapport)",fournisseurs:"Fournisseurs (demandes d'achat)",motifsSS:"Motifs « sans solution »",dispoPiece:"Disponibilité de la pièce",decisions:"Décisions de la Direction",origines:"Origines de maintenance",typesMaintenance:"Types de maintenance",gravite:"Gravité des accidents",responsabilite:"Responsabilité",statutsDossier:"Statuts dossier accident",reforme:"Décision de réforme",remplacement:"Décision de remplacement",typesConteneur:"Types de conteneur",etatsConteneur:"États du conteneur",statutsChauffeur:"Statuts chauffeur",permis:"Types de permis",cargaisons:"Types de cargaison",mecaniciens:"Mécaniciens / techniciens (fiches garage)",chefsAtelier:"Chefs d'atelier (signature des fiches garage)"};
 const LOCK_LABELS={phases:"Phases de mission",statutsMission:"Statuts de mission",typesPanne:"Gravité des pannes",statutsPanne:"Statuts de panne",statutsMaint:"Statuts de maintenance",catAccident:"Catégories d'accident",sitConteneur:"Situations du conteneur",chargeVide:"Chargé / vide"};
 
 /* ======================================================================
@@ -547,6 +645,7 @@ const ENT={
   {k:"banque",l:"Banque",t:"free",o:"banques"},{k:"benef",l:"Bénéficiaire (fournisseur)",t:"free",o:"fournisseurs"},
   {k:"montant",l:"Montant payé",t:"num",money:1,req:1,hint:"Proposé automatiquement : total des DA cochées."},
   {k:"obs",l:"Observations",t:"area"}]},
+ garage:{nom:"Fiches garage",un:"fiche garage",sheet:"FICHES GARAGE",key:"num",fields:[{k:"num",l:"N° de fiche",t:"text"},{k:"veh",l:"Tracteur",t:"text"},{k:"rem",l:"Remorque",t:"text"}]},
  achats:{nom:"Demandes d'achat",un:"demande d'achat",sheet:"DEMANDES D'ACHAT",key:"num",fields:[
   {s:"Demande"},
   {k:"num",l:"N° DA",t:"text",req:1,uniq:1,lockEdit:1,def:"nextDA"},{k:"date",l:"Date",t:"date",req:1,def:"today"},
@@ -559,7 +658,7 @@ const ENT={
   {k:"obs",l:"Justification",t:"area"}]},
 };
 const COLS=Object.keys(ENT);
-const IMPORT_COLS=()=>COLS.filter(c=>c!=="achats"&&c!=="paiements");
+const IMPORT_COLS=()=>COLS.filter(c=>c!=="achats"&&c!=="paiements"&&c!=="garage");
 
 /* ======================================================================
    OUTILS
@@ -750,12 +849,12 @@ let confirmOut=false;
 /* ======================================================================
    CONNEXION, COMPTES ET DROITS
    ====================================================================== */
-const MODULES=[["achats","Demandes d'achat"],["paiements","Paiements (chèques)"],["vehicules","Flotte"],["missions","Missions"],["conteneurs","Conteneurs"],["chauffeurs","Chauffeurs"],["pannes","Pannes"],["maintenances","Maintenance"],["accidents","Accidents"],["entretiens","Entretien préventif"],["documents","Documents"],["depenses","Carburant & dépenses"]];
+const MODULES=[["achats","Demandes d'achat"],["paiements","Paiements (chèques)"],["vehicules","Flotte"],["missions","Missions"],["conteneurs","Conteneurs"],["chauffeurs","Chauffeurs"],["pannes","Pannes"],["maintenances","Maintenance"],["garage","Fiches garage (atelier)"],["accidents","Accidents"],["entretiens","Entretien préventif"],["documents","Documents"],["depenses","Carburant & dépenses"]];
 const allRights=v=>Object.fromEntries(MODULES.map(([k])=>[k,v]));
 const PRESETS={
   "Gestionnaire de flotte":{admin:false,droits:allRights("w")},
   "Exploitation":{admin:false,droits:{...allRights("r"),missions:"w",conteneurs:"w",chauffeurs:"w",depenses:"w",achats:"w"}},
-  "Technique / garage":{admin:false,droits:{...allRights("r"),pannes:"w",maintenances:"w",accidents:"w",entretiens:"w",achats:"w"}},
+  "Technique / garage":{admin:false,droits:{...allRights("r"),pannes:"w",maintenances:"w",garage:"w",accidents:"w",entretiens:"w",achats:"w"}},
   "Administratif":{admin:false,droits:{...allRights("r"),documents:"w",chauffeurs:"w",depenses:"w"}},
   "Consultation":{admin:false,droits:allRights("r")},
   "Administrateur":{admin:true,droits:allRights("w")},
@@ -950,13 +1049,17 @@ function compute(){
   // Véhicules
   const oblig=(P.documents||[]).filter(d=>d.obligatoire).map(d=>d.nom);
   V.forEach(v=>{const x={};const im=v.immat;
-    const acc=AC.filter(a=>a.veh===im), pn=PN.filter(p=>p.veh===im), ma=MA.filter(m=>m.veh===im);
+    const acc=AC.filter(a=>a.veh===im), pn=PN.filter(p=>p.veh===im), ma=MA.filter(m=>m.veh===im), fgl=(S.garage||[]).filter(f=>f.veh===im||f.rem===im), fgO=fgl.find(fgOpenRec);
     const nHS=acc.filter(a=>a.cat===AC_HS).length, nAR=acc.filter(a=>a.cat===AC_R&&!a.reel).length;
     const nSS=pn.filter(p=>p.type===PT_GR&&p.statut==="PANNE SANS SOLUTION").length, nPG=pn.filter(p=>p.type===PT_GR&&p.statut!=="RÉPARÉE").length;
     const nMA=ma.filter(m=>m.statut==="EN COURS").length, nMIN=pn.filter(p=>p.type===PT_MIN&&p.statut!=="RÉPARÉE").length;
     const nPLAN=M.filter(m=>m.veh===im&&m.statut==="PLANIFIÉE").length;
-    x.statut=nHS?ST_HS:nAR?ST_AR:nSS?ST_SS:nPG?ST_PG:nMA?ST_MA:ST_OK;
-    x.garageLoc=x.statut===ST_OK&&/garage/i.test(v.loc||"");if(x.garageLoc)x.statut=ST_MA; // localisé dans un garage : indisponible
+    x.statut=nHS?ST_HS:nAR?ST_AR:nSS?ST_SS:nPG?ST_PG:(nMA||fgO)?ST_MA:ST_OK;
+    // dernière sortie du garage (maintenance TERMINÉE, panne RÉPARÉE, accident remis en service), enregistrée après la dernière mise à jour de la fiche camion
+    const tsOf=r=>{const t=Date.parse(r&&r._maj||"");return isFinite(t)?t:0}, vts=tsOf(v);
+    const sorties=[...ma.filter(m=>m.statut==="TERMINÉE").map(m=>[m,m.sreel]),...pn.filter(p=>p.statut==="RÉPARÉE").map(p=>[p,p.dreel]),...acc.filter(a=>a.reel).map(a=>[a,a.reel]),...fgl.filter(fgClosed).map(f=>[f,String(f.sortie||"").slice(0,10)])].filter(([r])=>tsOf(r)>vts);
+    x.sortieGarage=sorties.length?sorties.map(([,d])=>d||"").sort().pop()||TODAY:"";
+    x.garageLoc=x.statut===ST_OK&&/garage/i.test(v.loc||"")&&!x.sortieGarage;if(x.garageLoc)x.statut=ST_MA; // localisé dans un garage (sans sortie enregistrée depuis) : indisponible
     const mis=M.find(m=>m.statut==="EN COURS"&&m.veh===im);
     x.mission=mis?mis.num:"—";x.misId=mis?mis.id:null;x.dest=mis?mis.dest||"":"";x.phase=mis?mis.phase||"":"";
     x.situation=x.statut===ST_HS?"Hors service":x.statut===ST_AR?"Accidenté":(x.statut===ST_PG||x.statut===ST_SS)?"Immobilisé":x.statut===ST_MA?"Au garage":
@@ -966,20 +1069,20 @@ function compute(){
     const aOpen=acc.find(a=>c.ac[a.id].open), pOpen=pn.find(p=>p.type===PT_GR&&p.statut!=="RÉPARÉE"), mOpen=ma.find(m=>m.statut==="EN COURS");
     x.motif=x.garage=x.piece=x.depuis="";
     if(x.statut!==ST_OK){
-      x.motif=aOpen?"Accident : "+(aOpen.desc||""):pOpen?(pOpen.classif||"")+" – "+(pOpen.nature||""):mOpen?"Maintenance : "+(mOpen.travaux||""):x.garageLoc?"Localisé au garage (aucune maintenance saisie)":"";
-      x.garage=aOpen?aOpen.garage||"":pOpen?pOpen.garage||"":mOpen?mOpen.garage||"":x.garageLoc?v.loc:"";
+      x.motif=aOpen?"Accident : "+(aOpen.desc||""):pOpen?(pOpen.classif||"")+" – "+(pOpen.nature||""):mOpen?"Maintenance : "+(mOpen.travaux||""):fgO?"Fiche garage "+fgO.num+" : "+(fgO.diag||fgO.panne||""):x.garageLoc?"Localisé au garage (aucune maintenance saisie)":"";
+      x.garage=aOpen?aOpen.garage||"":pOpen?pOpen.garage||"":mOpen?mOpen.garage||"":fgO?fgO.garage||"":x.garageLoc?v.loc:"";
       x.piece=pOpen&&pOpen.piece?pOpen.piece+(pOpen.dispo?" ("+pOpen.dispo+")":""):"";
-      x.depuis=aOpen?aOpen.date:pOpen?pOpen.date:mOpen?mOpen.entree:"";}
+      x.depuis=aOpen?aOpen.date:pOpen?pOpen.date:mOpen?mOpen.entree:fgO?String(fgO.entree||"").slice(0,10):"";}
     x.jours=x.depuis?T-dnum(x.depuis):"";
     const dl=DO.filter(d=>d.veh===im);const present=new Set(dl.map(d=>d.doc));x.docmiss=oblig.filter(n=>!present.has(n));
     const nivs=dl.map(d=>c.do[d.id].niv);
     x.docs=(x.docmiss.length||nivs.some(n=>n>=3))?"🔴 Expiré / manquant":nivs.includes(2)?"🟠 Échéance proche":nivs.includes(1)?"🟡 À surveiller":"🟢 Valides";
     const enl=EN.filter(e=>e.veh===im).map(e=>c.en[e.id].niveau);x.entretien=enl.includes(2)?"🔴 Dépassé":enl.includes(1)?"🟠 Proche":"🟢 À jour";
-    x.ctot=sum(ma,m=>c.ma[m.id].total)+sum(DE.filter(d=>d.veh===im),d=>c.de[d.id].total)+sum(acc,a=>a.cout);
+    x.fgtot=sum(fgl.filter(f=>f.veh===im),f=>fgCalc(f).total);x.ctot=x.fgtot+sum(ma,m=>c.ma[m.id].total)+sum(DE.filter(d=>d.veh===im),d=>c.de[d.id].total)+sum(acc,a=>a.cout);
     x.chmulti=!!(v.chauffeur&&V.filter(w=>w.chauffeur===v.chauffeur).length>1);
     x.nbconf=M.filter(m=>m.veh===im&&c.mis[m.id].conflit).length;
     const ch=chByNom[v.chauffeur];x.tel=ch?ch.tel||"":"";x.permexp=!!(v.chauffeur&&ch&&c.ch[ch.id].jours!==""&&c.ch[ch.id].jours<0);
-    const a=[];if(!v.loc)a.push("Sans localisation");if(!v.chauffeur)a.push("Sans chauffeur");if(x.chmulti)a.push("Chauffeur affecté à plusieurs camions");
+    const a=[];if(!v.loc)a.push("Sans localisation");if(x.statut===ST_OK&&x.sortieGarage&&/garage/i.test(v.loc||""))a.push("Localisation à mettre à jour (sorti du garage le "+fD(x.sortieGarage)+")");if(!v.chauffeur)a.push("Sans chauffeur");if(x.chmulti)a.push("Chauffeur affecté à plusieurs camions");
     if(x.nbconf)a.push("Missions simultanées (véhicule ou chauffeur)");if(x.statut!==ST_OK&&x.mission!=="—")a.push("Mission en cours alors que le camion est immobilisé");
     if(x.permexp)a.push("Permis du chauffeur expiré");if(!v.camion||!v.type||!v.proprio||!v.maj)a.push("Données obligatoires manquantes");
     if(x.docmiss.length)a.push(x.docmiss.length+" document(s) obligatoire(s) non enregistré(s)");
@@ -1034,6 +1137,8 @@ function buildAlerts(){
       [["Camion",d=>plate(d.veh)],["Document",d=>esc(d.doc)],["Expiration",d=>fD(d.dexp),"d"],["Jours",d=>c.do[d.id].jours,"n"],["Statut",d=>pill(c.do[d.id].statut)]]),
     A("permech",0,"Permis arrivant à expiration","Prévenir le chauffeur et suivre le renouvellement.","chauffeurs",S.chauffeurs.filter(h=>h.nom&&c.ch[h.id].bientot),
       [["Chauffeur",h=>esc(h.nom)],["N° permis",h=>esc(h.npermis)],["Expiration",h=>fD(h.exp),"d"],["Jours",h=>c.ch[h.id].jours,"n"],["Camion affecté",h=>esc(c.ch[h.id].veh)]]),
+    A("fg",0,"Fiches garage : sortie prévue dépassée ou point de sécurité à réparer","Ouvrir la fiche : relancer l'atelier, réparer les points de sécurité « AR ».","garage",(S.garage||[]).filter(f=>fgOpenRec(f)&&(fgCalc(f).retard>0||fgCalc(f).secAR.length)),
+      [["N° fiche",f=>esc(f.num)],["Camion",f=>plate(f.veh)],["Étape",f=>fgPill(f)],["Retard (j)",f=>fgCalc(f).retard,"n"],["Sécurité AR",f=>fgCalc(f).secAR.length||"","n"]]),
     A("misret",0,"Missions en retard","Appeler le chauffeur ; mettre à jour la date prévue ou clôturer la mission.","missions",S.missions.filter(m=>c.mis[m.id].retard>0),
       [["Mission",m=>esc(m.num)],["Camion",m=>plate(m.veh)],["Destination",m=>esc(m.dest)],["Retard (j)",m=>c.mis[m.id].retard,"n"],["Chauffeur",m=>esc(m.chauffeur)]]),
   ];
@@ -1046,20 +1151,20 @@ const alertCount=k=>(C.alerts.find(a=>a.key===k)||{rows:[]}).rows.length;
 const ROUTES=[
   ["Pilotage"],["tableau","Tableau de bord"],["alertes","Alertes"],["fiche","Fiche camion"],["rapports","Rapports"],
   ["Saisie"],["flotte","Flotte","vehicules"],["missions","Missions","missions"],["conteneurs","Conteneurs","conteneurs"],["chauffeurs","Chauffeurs","chauffeurs"],
-  ["Technique"],["indispo","En panne / au garage","vehicules"],["pannes","Pannes","pannes"],["maintenance","Maintenance","maintenances"],["accidents","Accidents","accidents"],["entretien","Entretien préventif","entretiens"],
+  ["Technique"],["indispo","En panne / au garage","vehicules"],["pannes","Pannes","pannes"],["garage","Fiches garage (atelier)","garage"],["garagehist","Historique garage par camion","garage"],["maintenance","Maintenance","maintenances"],["accidents","Accidents","accidents"],["entretien","Entretien préventif","entretiens"],
   ["Achats"],["achats","Demandes d'achat","achats"],["paiements","Paiements (chèques)","paiements"],
   ["Administratif"],["documents","Documents","documents"],["depenses","Carburant & dépenses","depenses"],["parametres","Paramètres"],["utilisateurs","Utilisateurs"],
 ];
 let R="tableau", FICHE=null; const FILT={};
-function route(){const h=(location.hash||"").slice(1);R=ROUTES.some(r=>r[0]===h&&r[1])?h:"tableau";schedule(true)}
+function route(){const h=(location.hash||"").slice(1);R=ROUTES.some(r=>r[0]===h&&r[1])||h==="fg"?h:"tableau";schedule(true)}
 window.addEventListener("hashchange",route);
 function go(r){if(location.hash.slice(1)===r)route();else location.hash=r}
-function routeOk(r){if(r==="utilisateurs")return isAdmin();if(r==="rapports")return canR("vehicules");const L=LIST_R[r];return !L||canR(L.col)}
+function routeOk(r){if(r==="utilisateurs")return isAdmin();if(r==="fg"||r==="garagehist")return canR("garage");if(r==="rapports")return canR("vehicules");const L=LIST_R[r];return !L||canR(L.col)}
 function renderNav(){
   const n=C.alerts?C.alerts.filter(a=>a.u).reduce((s,a)=>s+a.rows.length,0):0;
   const vis=ROUTES.filter(r=>r.length===1||routeOk(r[0]));
   $("#nav").innerHTML=vis.filter((r,i)=>r.length>1||(vis[i+1]&&vis[i+1].length>1)).map(r=>r.length===1?`<div class="grp">${esc(r[0])}</div>`:
-    `<a href="#${r[0]}" class="${R===r[0]?"on":""}"${R===r[0]?' aria-current="page"':""}><span>${esc(r[1])}</span>${r[0]==="alertes"&&n?`<span class="cnt" title="Alertes urgentes">${n}</span>`:""}</a>`).join("");
+    `<a href="#${r[0]}" class="${R===r[0]||(R==="fg"&&r[0]==="garage")?"on":""}"${R===r[0]?' aria-current="page"':""}><span>${esc(r[1])}</span>${r[0]==="alertes"&&n?`<span class="cnt" title="Alertes urgentes">${n}</span>`:""}</a>`).join("");
   const on=$("#nav a.on");if(on&&window.innerWidth<=900)on.scrollIntoView({block:"nearest",inline:"center"});
 }
 let pend=false,full=false;
@@ -1075,8 +1180,9 @@ function render(force){
   const ae=document.activeElement;
   if(!force&&lastR===R&&R==="parametres"&&(DIRTY||BUSY||(view.contains(ae)&&ae.matches("input,select,textarea")))){renderBanner();return} // ne pas écraser une saisie en cours
   if(lastR===R&&!force&&LIST_R[R]){renderTable();renderBanner();return}
+  if(lastR===R&&!force&&R==="fg"){renderBanner();return} // fiche garage en cours de saisie : ne pas effacer
   lastR=R;
-  const fn={tableau:vDash,alertes:vAlerts,fiche:vFiche,rapports:vRapports,parametres:vParams,utilisateurs:vUsers}[R];
+  const fn={tableau:vDash,alertes:vAlerts,fiche:vFiche,rapports:vRapports,parametres:vParams,utilisateurs:vUsers,fg:vFG,garagehist:vFGHist}[R];
   view.innerHTML=`<div id="banner"></div>`+(fn?fn():vList());
   renderBanner();
   if(LIST_R[R])renderTable();
@@ -1093,6 +1199,385 @@ function renderBanner(){
 }
 
 /* ======================================================================
+   FICHE GÉNÉRALE D'ENTRETIEN & RÉPARATION GARAGE (v14)
+   Un dossier par entrée d'un ensemble routier (tracteur + remorque) au garage.
+   5 étapes verrouillées : entrée → diagnostic → exécution → pièces & coûts → sortie & validation.
+   ====================================================================== */
+const FG_STEPS=["Entrée atelier","Diagnostic & orientation","Exécution & contrôles","Pièces & coûts","Contrôle de sortie & validation"];
+const FG_PRIO=["1 - Urgent","2 - Moyen","3 - Faible"];
+const FG_TYPES=[["Mineure","immobilisation ≤ 48 h"],["Majeure","immobilisation > 3 jours"],["Sécurité","freinage, direction, sellette, pneus : interdit de rouler"]];
+const FG_DEC=["Apte à rouler","Apte avec réserve","Non apte"];
+const FG_ETATS=["Neuve","Occasion","Reconditionnée"];
+const FG_ST3=[["OK","Bon état"],["AR","À réparer"],["F","Fait, réparé"]];
+const FG_DEPS={
+ M:{l:"Mécanique",pts:[
+  ["Tracteur – Freinage","Garnitures, tambours, disques"],["Tracteur – Freinage","Poumons, diaphragmes"],["Tracteur – Freinage","Compresseur d'air, joints"],["Tracteur – Freinage","Dessiccateur"],["Tracteur – Freinage","Purge des réservoirs, fuites d'air"],["Tracteur – Freinage","Frein moteur / ralentisseur"],["Tracteur – Freinage","Frein de parc"],
+  ["Tracteur – Moteur","Huile moteur, vidange"],["Tracteur – Moteur","Filtres huile, gazole, préfiltre, air"],["Tracteur – Moteur","Pompe d'injection, injecteurs, alimentation"],["Tracteur – Moteur","Radiateur, bocal, pompe à eau, durites"],["Tracteur – Moteur","Ventilateur, viscocoupleur"],["Tracteur – Moteur","Fuites culasse, joints, carter"],["Tracteur – Moteur","Courroies, tendeur, bruits"],
+  ["Tracteur – Transmission","Embrayage : disque, émetteur, récepteur"],["Tracteur – Transmission","Boîte de vitesses, synchros, aide-boîte"],["Tracteur – Transmission","Nez de pont, huile"],["Tracteur – Transmission","Arbre de transmission, croisillons"],
+  ["Tracteur – Direction","Boîtier, vérin, fuites"],["Tracteur – Direction","Rotules, barres, jeu au volant"],
+  ["Tracteur – Suspension","Lames, amortisseurs, coussins d'air"],
+  ["Tracteur – Cabine","Pompe et vérin de basculement"],["Tracteur – Cabine","Suspension et verrouillage cabine"],
+  ["Tracteur – Graissage","Maillons, axes, cardans"],
+  ["Tracteur – Pneus","Pression, usure, coupures (avant et pont)"],["Tracteur – Pneus","Roue de secours, serrage des écrous"],
+  ["Remorque","Sellette (graissage, verrou, plaque d'usure)"],["Remorque","Pivot (king-pin) et béquilles"],["Remorque","Freinage (garnitures, poumons, flexibles)"],["Remorque","Têtes d'accouplement rouges / jaunes"],["Remorque","Suspension (lames, essieux, roulements de moyeu)"],["Remorque","Graissage (maillons, axes)"],["Remorque","Pneus (pression, usure, serrage)"],["Remorque","Verrous de conteneurs (twist-locks)"]]},
+ E:{l:"Électricité",note:"Les feux se contrôlent camion attelé, tracteur et remorque ensemble.",pts:[
+  ["Tracteur","Batteries (charge, cosses, fixation)"],["Tracteur","Coupe-batterie"],["Tracteur","Alternateur (tension)"],["Tracteur","Démarreur, lanceur, relais"],["Tracteur","Voyants, codes défauts du tableau de bord"],["Tracteur","Lecture valise de diagnostic"],["Tracteur","Faisceaux, fusibles, masses"],["Tracteur","Phares route / croisement"],["Tracteur","Clignotants, détresse, stop"],["Tracteur","Feux de gabarit / position"],["Tracteur","Manomètres d'air, jauges, compteur"],["Tracteur","Klaxon, essuie-glaces, lave-glace"],["Tracteur","Lève-vitres, rétroviseurs électriques"],["Tracteur","Gyrophare, avertisseur de recul"],["Tracteur","Commande électrique de basculement cabine"],
+  ["Remorque","Prise et câble spirale"],["Remorque","Feux arrière, stop, clignotants"],["Remorque","Feux de gabarit latéraux"],["Remorque","Éclairage de plaque"],["Remorque","Bandes réfléchissantes rouges / blanches"]]},
+ T:{l:"Tôlerie",pts:[
+  ["Tracteur","Pare-brise (fissures, impacts)"],["Tracteur","Vitres des portières"],["Tracteur","Rétroviseurs (gauche, droit, accostage, grand-angle)"],["Tracteur","Portières (fermeture, serrures, charnières)"],["Tracteur","Petite portière droite"],["Tracteur","Petite portière gauche"],["Tracteur","Marchepieds et poignées droit"],["Tracteur","Marchepieds et poignées gauche"],["Tracteur","Ailerons droit"],["Tracteur","Ailerons gauche"],["Tracteur","Caisse droit"],["Tracteur","Caisse gauche"],["Tracteur","Pare-chocs, calandre, ailes"],["Tracteur","Déflecteur de toit, carénages latéraux"],["Tracteur","Sièges, ceintures, tapisserie"],["Tracteur","Longerons et traverses (déformation)"],["Tracteur","Garde-boue arrière tracteur"],["Tracteur","Pot d'échappement"]]},
+ S:{l:"Soudure",note:"Débrancher les batteries avant de souder pour protéger l'électronique du Magnum.",pts:[
+  ["Tracteur","Châssis (fissures, cassures, anciennes soudures)"],["Tracteur","Supports moteur et boîte"],["Tracteur","Support et platine de sellette"],["Tracteur","Supports réservoir gazole"],["Tracteur","Supports bac à batteries"],["Tracteur","Supports réservoirs d'air"],["Tracteur","Supports et étanchéité échappement"],["Tracteur","Supports de cabine"],
+  ["Remorque","Longerons et traverses du châssis"],["Remorque","Pivot (king-pin) et platine"],["Remorque","Supports des verrous de conteneurs (twist-locks)"],["Remorque","Supports de lames et d'essieux"],["Remorque","Béquilles et fixations"]]},
+};
+const FG_DK=["M","E","T","S"];
+// Points de sécurité (ligne rose) : freinage, direction, sellette, pivot, pneus, pare-brise, rétroviseurs
+const FG_SEC=new Set(["M1","M2","M3","M4","M5","M6","M7","M19","M20","M25","M26","M27","M28","M29","M30","M33","T1","T3","S3","S10"]);
+// Soudure sur châssis, sellette ou pivot : validation du chef d'atelier obligatoire
+const FG_CHEF=["S1","S3","S9","S10"];
+const FG_SORTIE=["Essai sur route fait (freinage, direction, boîte)","Aucune fuite après essai","Feux tracteur + remorque fonctionnels","Pneus gonflés, écrous serrés","Anciennes pièces remises au responsable"];
+const FG_SIGS=[["meca","Mécanicien / Réparateur"],["chef","Chef d'atelier"],["chauf","Chauffeur (réception du véhicule)"],["rl","Responsable logistique (clôture du dossier)"]];
+const FG_CLOS="CLÔTURÉE";
+
+const fgGet=(o,p)=>p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);
+function fgSet(o,p,v){const ks=p.split(".");let a=o;ks.slice(0,-1).forEach((k,i)=>{if(a[k]==null||typeof a[k]!=="object")a[k]=/^\d+$/.test(ks[i+1])&&Array.isArray(a[k])?[]:{};a=a[k]});const last=ks[ks.length-1];if(v===undefined||v==="")delete a[last];else a[last]=v}
+const nowDT=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fgClosed=r=>r&&r.statut===FG_CLOS;
+const fgOpenRec=r=>r&&!fgClosed(r);
+const fgActive=r=>FG_DK.filter(k=>r.deps&&r.deps[k]);
+const fgLigne=l=>Math.round(num(l.qte)*num(l.pu));
+function nextFG(){const y=new Date().getFullYear();let mx=0;(S.garage||[]).forEach(m=>{const r=/^FG-(\d{4})-(\d+)$/.exec(m.num||"");if(r&&+r[1]===y)mx=Math.max(mx,+r[2])});return`FG-${y}-${String(mx+1).padStart(4,"0")}`}
+function fgCalc(r){
+  const x={act:fgActive(r),dep:{},ar:[],secAR:[],chefNeed:false};
+  x.act.forEach(k=>{const pts=FG_DEPS[k].pts;let done=0,ar=0,miss=0;pts.forEach((_,i)=>{const n=i+1,c=fgGet(r,`ck.${k}.${n}`)||{};if(c.s)done++;
+      if(c.s==="AR"){ar++;x.ar.push(k+n);if(FG_SEC.has(k+n))x.secAR.push(k+n);if(!String(c.o||"").trim())miss++}});
+    x.dep[k]={done,tot:pts.length,ar,miss,ok:done===pts.length&&!miss&&!!fgGet(r,`dm.${k}.tech`)}});
+  if(r.deps&&r.deps.S)x.chefNeed=FG_CHEF.some(p=>{const s=(fgGet(r,`ck.S.${p.slice(1)}`)||{}).s;return s==="AR"||s==="F"});
+  x.pieces=sum(r.pieces||[],fgLigne);x.mo=sum(FG_DK,k=>fgGet(r,`mo.${k}`));x.annexes=num(r.transp)+num(r.divers);x.total=x.pieces+x.mo+x.annexes;
+  const a=dtnum(r.entree),b=r.sortie?dtnum(r.sortie):NOW;x.jours=a!=null&&b!=null?Math.max(0,b-a):"";
+  x.etape=Math.min(5,Math.max(1,num(r.etape)||1));x.statut=fgClosed(r)?FG_CLOS:FG_STEPS[x.etape-1];
+  x.retard=fgOpenRec(r)&&r.sprev&&T>dnum(r.sprev)?T-dnum(r.sprev):"";
+  return x;
+}
+function fgStepErr(r,step){
+  const e=[];const x=fgCalc(r);
+  if(step===1){if(!r.veh||!C.vByImmat[r.veh])e.push("Immatriculation du tracteur (choisir un camion du parc)");if(!has(r.kmin))e.push("Kilométrage d'entrée");
+    if(!r.chauffeur)e.push("Nom du chauffeur");if(!r.garage)e.push("Garage / atelier");if(!r.meca)e.push("Mécanicien responsable");if(!r.entree)e.push("Date et heure d'entrée");if(!r.prio)e.push("Priorité");
+    if(!String(r.panne||"").trim())e.push("Panne signalée par le chauffeur")}
+  if(step===2){if(!String(r.diag||"").trim())e.push("Diagnostic du mécanicien");if(!r.tpanne)e.push("Type de panne");if(!x.act.length)e.push("Au moins un département concerné")}
+  if(step===3){x.act.forEach(k=>{const d=x.dep[k],L=FG_DEPS[k].l;if(d.done<d.tot)e.push(`${L} : ${d.tot-d.done} point(s) sans état (OK, AR ou F)`);if(d.miss)e.push(`${L} : ${d.miss} point(s) « AR » sans observation`);if(!fgGet(r,`dm.${k}.tech`))e.push(`${L} : nom du technicien`)});
+    if(r.deps&&r.deps.S&&!r.batt)e.push("Soudure : confirmer que les batteries ont été débranchées avant de souder");
+    if(x.chefNeed&&!(r.sig&&r.sig.soudchef))e.push("Soudure sur châssis, sellette ou pivot : validation du chef d'atelier")}
+  if(step===4){(r.pieces||[]).forEach((l,i)=>{if(!String(l.des||"").trim()||!(num(l.qte)>0)||!has(l.pu))e.push(`Pièce n° ${i+1} : désignation, quantité et prix unitaire`)})}
+  return e;
+}
+// Ce qui bloque la sortie du garage (signature du responsable logistique)
+function fgExitBlock(r){
+  const x=fgCalc(r),e=[];
+  if(x.etape<5)e.push("Terminer d'abord les étapes 1 à 4");
+  if(x.secAR.length)e.push(`Point(s) de sécurité encore « AR » : ${x.secAR.map(fgPtLabel).join(" ; ")}`);
+  FG_SORTIE.forEach((l,i)=>{const n=i+1;const v=n===5?((r.pieces||[]).length?(r.ancRem?"Oui":"Non"):"Oui"):fgGet(r,`sc.${n}.v`);if(!v)e.push(`Check-list de sortie : « ${l} »`);else if(v==="Non"&&n<5&&!String(fgGet(r,`sc.${n}.o`)||"").trim())e.push(`Check-list de sortie : observation pour « ${l} » (Non)`)});
+  if((r.pieces||[]).length&&!r.ancRem)e.push("Cocher « Anciennes pièces remises au responsable logistique »");
+  if(!has(r.kmout))e.push("Kilométrage à la sortie");else if(has(r.kmin)&&num(r.kmout)<num(r.kmin))e.push("Kilométrage de sortie inférieur à celui d'entrée");
+  if(!r.decision)e.push("Décision de sortie");else if(r.decision==="Non apte")e.push("Décision « Non apte » : le camion ne peut pas sortir");
+  else{const why=fgDecWhy(r,r.decision);if(why)e.push(why)}
+  if(r.decision==="Apte avec réserve"&&!String(r.reserves||"").trim())e.push("Réserves / travaux restants");
+  if(!fgSig(r,"meca"))e.push("Signature du mécanicien");x.act.forEach(k=>{if(!fgSig(r,"visa"+k))e.push(`Visa du département ${FG_DEPS[k].l}`)});
+  if(!fgSig(r,"chef"))e.push("Signature du chef d'atelier");if(!fgSig(r,"chauf"))e.push("Signature du chauffeur (réception)");
+  return e;
+}
+// pourquoi une décision est interdite ("" = autorisée)
+function fgDecWhy(r,d){const x=fgCalc(r);
+  if(d==="Non apte")return"";
+  if(x.secAR.length)return"Bloqué : point(s) de sécurité encore « AR »";
+  if(d==="Apte à rouler"){if(x.ar.length)return"« Apte à rouler » impossible : il reste des points « AR » (choisir « Apte avec réserve »)";
+    if([1,2,3,4].some(n=>fgGet(r,`sc.${n}.v`)==="Non"))return"« Apte à rouler » impossible : une vérification de sortie est « Non »"}
+  return"";
+}
+const fgSig=(r,k)=>r.sig&&r.sig[k]&&r.sig[k].nom?r.sig[k]:null;
+const fgPtLabel=p=>`${FG_DEPS[p[0]].l} ${p.slice(1)}. ${FG_DEPS[p[0]].pts[+p.slice(1)-1][1]}`;
+const fgPill=r=>{const x=fgCalc(r);return fgClosed(r)?pill("CLÔTURÉE","ok"):pill(`Étape ${x.etape} · ${FG_STEPS[x.etape-1]}`,x.secAR.length?"bad":x.etape>=5?"info":"warn")};
+const fgDT=s=>s?new Date(s).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"";
+
+/* --- état de l'éditeur ---------------------------------------------- */
+let FGID=null, FGD=null, FGTAB="id", FGERR=null, FGSAVE_T=null;
+function fgGo(id,preset){
+  if(id){const r=S.garage.find(x=>x.id===id);if(!r)return;FGID=id;FGD=structuredClone(r);delete FGD._maj;delete FGD._par;FGTAB=fgCalc(FGD).etape>=5?"sortie":"id"}
+  else{FGID=null;const v=preset&&preset.veh?C.vByImmat[preset.veh]:null;
+    FGD={num:nextFG(),marque:"Renault Magnum",entree:nowDT(),prio:"2 - Moyen",etape:1,statut:"EN COURS",deps:{},ck:{},dm:{},pieces:[],mo:{},sc:{},sig:{},...(preset||{})};
+    if(v){FGD.chauffeur=v.chauffeur||"";if(has(v.km))FGD.kmin=v.km;const ch=C.chByNom[v.chauffeur];if(ch&&ch.tel)FGD.tel=ch.tel;if(/garage/i.test(v.loc||""))FGD.garage=v.loc}FGTAB="id"}
+  FGERR=null;if(R==="fg")schedule(true);else go("fg");
+}
+const fgRO=()=>!canW("garage")||fgClosed(FGD);
+async function fgSave(silent){
+  if(!FGD||!canW("garage"))return false;
+  if(!FGD.veh||!C.vByImmat[FGD.veh]){if(!silent)toast("Choisissez d'abord le tracteur (immatriculation du parc).");return false}
+  if(!FGID){if(S.garage.some(x=>x.num===FGD.num))FGD.num=nextFG();FGID=newId()}
+  const{id,_maj,_par,...data}=FGD;
+  try{await putDoc("garage",FGID,data);if(!silent)toast("Fiche enregistrée");return true}catch(e){toast("Enregistrement impossible");return false}
+}
+function fgAuto(){if(!FGID||fgRO())return;clearTimeout(FGSAVE_T);FGSAVE_T=setTimeout(()=>fgSave(true),1200)}
+
+/* --- rendu de l'éditeur -------------------------------------------- */
+function vFG(){
+  if(!FGD)return`<div class="ph"><div><h1>Fiche générale garage</h1><p>Aucune fiche ouverte.</p></div><div class="acts"><a class="btn" href="#garage">← Liste des fiches</a></div></div>`;
+  const r=FGD,x=fgCalc(r),ro=fgRO();
+  const tabs=[["id","1. Identification & diagnostic",""],...x.act.map(k=>["d"+k,FG_DEPS[k].l,k]),["pieces","Pièces & coûts",""],["sortie","Essai, sortie & validation",""]];
+  const tabOk=t=>t==="id"||(t.startsWith("d")?x.etape>=3:t==="pieces"?x.etape>=4:x.etape>=5);
+  if(!tabs.some(t=>t[0]===FGTAB)||!tabOk(FGTAB))FGTAB="id";
+  const ind=t=>{if(t[2]){const d=x.dep[t[2]];const sa=x.secAR.some(p=>p[0]===t[2]);return`<span class="fgti ${sa?"bad":d.ok?"ok":d.ar?"bad":""}">${d.ok?"✓ ":""}${d.done}/${d.tot}${d.ar?` · ${d.ar} AR`:""}${x.secAR.some(p=>p[0]===t[2])?" ⚠":""}</span>`}
+    if(t[0]==="id")return x.etape>2?'<span class="fgti ok">✓</span>':"";if(t[0]==="pieces")return x.etape>4?`<span class="fgti ok">✓ ${fM(x.total)}</span>`:"";if(t[0]==="sortie")return fgClosed(r)?'<span class="fgti ok">✓</span>':"";return""};
+  return`<div class="ph"><div><h1>Fiche générale d'entretien <span class="fg-num">${esc(r.num)}</span></h1><p>${esc(r.marque||"")}${r.veh?" · "+plate(r.veh):""}${r.rem?` · remorque <span class="plate">${esc(r.rem)}</span>`:""} · ${fgPill(r)}</p></div>
+    <div class="acts"><a class="btn" href="#garage">← Liste</a>${FGID?`<button class="btn" id="fgPdf">🖨 PDF officiel</button>`:""}${!ro?`<button class="btn pri" id="fgSaveB">Enregistrer</button>`:""}${fgClosed(r)&&isAdmin()?`<button class="btn dng" id="fgReopen">Rouvrir la fiche</button>`:""}</div></div>
+  ${!canW("garage")?`<div class="banner" data-kind="info">Lecture seule : vos droits ne permettent pas de modifier les fiches garage.</div>`:fgClosed(r)?`<div class="banner" data-kind="info"><span>Dossier <b>clôturé</b> le ${esc(fgDT(r.sig.rl&&r.sig.rl.le))} par ${esc(r.sig.rl&&r.sig.rl.nom)} : il n'est plus modifiable.</span></div>`:""}
+  <ol class="fgsteps">${FG_STEPS.map((s,i)=>{const n=i+1;const st=fgClosed(r)||n<x.etape?"done":n===x.etape?"cur":"lock";return`<li class="${st}"><b>${st==="done"?"✓":n}</b><span>${esc(s)}</span></li>`}).join("")}</ol>
+  <div class="fgtabs" role="tablist">${tabs.map(t=>`<button role="tab" class="fgtab${FGTAB===t[0]?" on":""}" data-fgtab="${t[0]}" aria-selected="${FGTAB===t[0]}" ${tabOk(t[0])?"":`disabled title="Verrouillé : terminez l'étape précédente"`}>${tabOk(t[0])?"":"🔒 "}${esc(t[1])}${ind(t)}</button>`).join("")}</div>
+  <div id="fgBody" class="fgbody">${FGTAB==="id"?fgTabId(r,x,ro):FGTAB==="pieces"?fgTabPieces(r,x,ro):FGTAB==="sortie"?fgTabSortie(r,x,ro):fgTabDep(r,x,ro,FGTAB.slice(1))}</div>`;
+}
+const fgIn=(p,l,o={})=>{const v=fgGet(FGD,p)??"";const id="fg_"+p.replace(/\./g,"_");const dis=o.dis||fgRO()?"disabled":"";
+  let inp;if(o.t==="sel")inp=`<select id="${id}" data-p="${p}" ${dis}><option value=""></option>${o.o.map(z=>`<option${z===v?" selected":""}>${esc(z)}</option>`).join("")}</select>`;
+  else if(o.t==="area")inp=`<textarea id="${id}" data-p="${p}" ${dis} rows="${o.rows||3}">${esc(v)}</textarea>`;
+  else if(o.list)inp=`<input id="${id}" data-p="${p}" list="${id}_dl" value="${esc(v)}" autocomplete="off" ${o.veh?"data-fgveh":""} ${dis}><datalist id="${id}_dl">${o.list.map(z=>typeof z==="string"?`<option value="${esc(z)}">`:z.h).join("")}</datalist>`;
+  else{const ty={num:"number",date:"date",dt:"datetime-local",time:"time"}[o.t]||"text";inp=`<input id="${id}" data-p="${p}" type="${ty}" ${o.t==="num"?'data-num step="any" min="0" inputmode="decimal"':""} value="${esc(v)}" ${dis}>`}
+  return`<div class="f${o.full?" full":""}${o.err?" err":""}"><label for="${id}">${esc(l)}${o.req?" <i>*</i>":""}</label>${inp}${o.hint?`<span class="hint">${o.hint}</span>`:""}</div>`};
+function fgErrBox(){return FGERR&&FGERR.length?`<div class="fgerr" role="alert"><b>À compléter avant de passer à l'étape suivante :</b><ul>${FGERR.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:""}
+function fgNext(step,lbl){if(fgRO())return"";const x=fgCalc(FGD);if(x.etape!==step)return"";return`<div class="fgnext">${fgErrBox()}<button class="btn pri" data-fgnext="${step}">${esc(lbl)} →</button></div>`}
+function fgTabId(r,x,ro){
+  const vehL=S.vehicules.filter(v=>v.immat).map(v=>({h:`<option value="${esc(v.immat)}">${esc(["N° "+(v.camion||"?"),v.type].filter(Boolean).join(" · "))}</option>`}));
+  const remL=[...new Set([...S.vehicules.map(v=>v.immat),...S.garage.map(f=>f.rem)].filter(Boolean))].sort();
+  const lock2=x.etape<2;
+  return`<div class="panel"><h3>Identification <span class="muted" style="font-weight:400">— enregistrement conjoint chauffeur + mécanicien</span></h3><div class="fg">
+    ${fgIn("num","N° de fiche générale",{dis:1,hint:"Attribué automatiquement ; repris sur toutes les sous-fiches."})}
+    ${fgIn("veh","Immatriculation tracteur",{req:1,list:vehL,veh:1,hint:`<span id="fgVehInfo">${esc(vehInfo(r.veh))}</span>`})}
+    ${fgIn("rem","Immatriculation remorque",{list:remL})}
+    ${fgIn("marque","Marque / modèle",{list:["Renault Magnum","Renault Premium","Renault Kerax","Mercedes Actros","Volvo FH","MAN TGS","DAF XF","Iveco Stralis"]})}
+    ${fgIn("kmin","Kilométrage entrée (km)",{t:"num",req:1})}
+    ${fgIn("chauffeur","Chauffeur (nom)",{req:1,list:opts("@chauffeurs")})}
+    ${fgIn("tel","Téléphone chauffeur")}
+    ${fgIn("apprenti","Apprenti (nom)")}
+    ${fgIn("garage","Garage / atelier",{req:1,list:opts("garages")})}
+    ${fgIn("meca","Mécanicien responsable",{req:1,list:opts("mecaniciens")})}
+    ${fgIn("entree","Date et heure d'entrée",{t:"dt",req:1})}
+    ${fgIn("sprev","Date de sortie prévue",{t:"date"})}
+    ${fgIn("sortie","Date et heure de sortie réelle",{t:"dt",dis:1,hint:"Posée à la clôture du dossier par le responsable logistique."})}
+    <div class="f"><label>Durée d'immobilisation</label><output class="fgout" id="fgJours">${x.jours!==""?fN(x.jours,1)+" jour(s)"+(fgClosed(r)?"":" (en cours)"):"—"}</output>${x.retard?`<span class="hint anom">Sortie prévue dépassée de ${x.retard} j</span>`:""}</div>
+    ${fgIn("prio","Priorité",{t:"sel",o:FG_PRIO,req:1})}
+    ${fgIn("lieu","Lieu de la panne",{list:opts("@lieux"),hint:"Port, ville, route, chantier…"})}
+    ${fgIn("panne","Panne signalée par le chauffeur",{t:"area",req:1,full:1})}
+  </div>${fgNext(1,"Valider l'entrée atelier")}</div>
+  <div class="panel${lock2?" fglocked":""}"><h3>Diagnostic & orientation ${lock2?'<span class="muted">🔒 après validation de l\'entrée</span>':""}</h3>${lock2?"":`<div class="fg">
+    ${fgIn("diag","Diagnostic du mécanicien",{t:"area",req:1,full:1})}
+    <div class="f full"><label>Type de panne <i>*</i></label><div class="fgradio">${FG_TYPES.map(([t,h])=>`<label class="fgrb${r.tpanne===t?" on":""}${t==="Sécurité"?" sec":""}"><input type="radio" name="tpanne" data-p="tpanne" value="${t}" ${r.tpanne===t?"checked":""} ${ro?"disabled":""}><b>${t}</b><small>${esc(h)}</small></label>`).join("")}</div>
+      ${r.tpanne==="Mineure"&&x.jours!==""&&x.jours>2?`<span class="hint anom">Immobilisation déjà supérieure à 48 h : revoir le type de panne ?</span>`:""}${r.tpanne==="Sécurité"?`<span class="hint anom"><b>Interdit de rouler</b> tant que les points de sécurité ne sont pas réparés.</span>`:""}</div>
+    <div class="f full"><label>Départements concernés <i>*</i> <span class="muted" style="font-weight:400">(chaque « Oui » ouvre l'onglet du département)</span></label><div class="fgdeps">${FG_DK.map((k,i)=>`<label class="fgsw"><input type="checkbox" data-dep="${k}" ${r.deps&&r.deps[k]?"checked":""} ${ro?"disabled":""}><span class="fgswt" aria-hidden="true"></span><b>${i+1}. ${FG_DEPS[k].l}</b><small>${r.deps&&r.deps[k]?"Oui":"Non"}</small></label>`).join("")}</div></div>
+  </div>${fgNext(2,"Valider le diagnostic et l'orientation")}`}</div>`;
+}
+function fgTabDep(r,x,ro,k){
+  const D=FG_DEPS[k];const d=x.dep[k];let g0="";
+  const rows=D.pts.map(([g,l],i)=>{const n=i+1,key=k+n,c=fgGet(r,`ck.${k}.${n}`)||{},sec=FG_SEC.has(key),chef=k==="S"&&FG_CHEF.includes(key);
+    const head=g!==g0?`<tr class="fggrp"><td colspan="3">${esc(g)}</td></tr>`:"";g0=g;
+    return head+`<tr class="${sec?"sec":""}${c.s==="AR"?" ar":""}" data-pt="${key}"><td class="n">${n}</td><td class="fgpl">${esc(l)}${sec?' <span class="fgsec" title="Point de sécurité">SÉCURITÉ</span>':""}${chef?' <span class="fgchef" title="Validation du chef d\'atelier">CHEF</span>':""}</td>
+      <td><div class="fgcell"><div class="fgst" role="radiogroup" aria-label="État du point ${n}">${FG_ST3.map(([s,h])=>`<button type="button" class="s${s}${c.s===s?" on":""}" data-ck="${k}.${n}" data-v="${s}" role="radio" aria-checked="${c.s===s}" title="${h}" ${ro?"disabled":""}>${s}</button>`).join("")}</div>
+      <input class="fgobs${c.s==="AR"&&!String(c.o||"").trim()?" need":""}" data-p="ck.${k}.${n}.o" value="${esc(c.o||"")}" placeholder="${c.s==="AR"?"Observation / défaut obligatoire":"Observation"}" aria-label="Observation point ${n}" ${ro?"disabled":""}></div></td></tr>`}).join("");
+  const chefBox=k==="S"?`<div class="fgchefbox${x.chefNeed?" need":""}"><b>Validation du chef d'atelier</b> — obligatoire pour toute intervention sur le châssis, la sellette ou le pivot (points 1, 3, 9 et 10).
+    <div style="margin-top:6px">${fgSigBtn("soudchef","Chef d'atelier (soudure)",ro,!x.chefNeed&&!fgSig(r,"soudchef"))}</div></div>`:"";
+  return`${D.note?`<div class="fgalert${k==="S"?" crit":""}" role="note"><b>${k==="S"?"⚠ Obligatoire avant toute soudure :":"Rappel :"}</b> ${esc(D.note)}${k==="S"?`<label class="fgbatt"><input type="checkbox" data-p="batt" data-bool ${r.batt?"checked":""} ${ro?"disabled":""}> Batteries débranchées avant de souder</label>`:""}</div>`:""}
+  <div class="panel"><div class="fghead"><h3>Département ${esc(D.l)} — ${d.tot} points <span class="muted" style="font-weight:400">· fiche ${esc(r.num)}</span></h3><span class="fgprog">${d.done}/${d.tot} renseignés${d.ar?` · <b class="anom">${d.ar} à réparer</b>`:""}</span></div>
+   <div class="fg fg3">${fgIn(`dm.${k}.tech`,"Technicien",{req:1,list:opts("mecaniciens")})}${fgIn(`dm.${k}.hd`,"Heure de début",{t:"dt"})}${fgIn(`dm.${k}.hf`,"Heure de fin",{t:"dt"})}</div>
+   <p class="fglegend"><span class="sOK">OK</span> bon état · <span class="sAR">AR</span> à réparer (observation obligatoire) · <span class="sF">F</span> fait, réparé · <span class="fgsecl">ligne rose</span> = point de sécurité</p>
+   <div class="tw fgtw"><table class="fgck"><thead><tr><th class="n">N°</th><th>Point de contrôle</th><th>État et observations</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="fg" style="margin-top:12px">${fgIn(`dm.${k}.trav`,"Travaux effectués",{t:"area",full:1})}</div>
+   ${chefBox}
+   <div class="fgvisa">Visa du département : ${fgSigBtn("visa"+k,"Visa "+D.l,ro)}</div>
+   ${x.act[x.act.length-1]===k?fgNext(3,"Valider l'exécution des départements"):x.etape===3?`<div class="fgnext"><button class="btn" data-fgtab="d${x.act[x.act.indexOf(k)+1]}">Département suivant : ${esc(FG_DEPS[x.act[x.act.indexOf(k)+1]].l)} →</button></div>`:""}</div>`;
+}
+function fgTabPieces(r,x,ro){
+  const L=r.pieces||[];const deps=[...x.act.map(k=>FG_DEPS[k].l),"Autre"];
+  const row=(l,i)=>`<tr><td class="n">${i+1}</td><td><select data-p="pieces.${i}.dep" aria-label="Département" ${ro?"disabled":""}><option value=""></option>${deps.map(z=>`<option${z===l.dep?" selected":""}>${esc(z)}</option>`).join("")}</select></td>
+    <td><input data-p="pieces.${i}.des" value="${esc(l.des||"")}" aria-label="Pièce / fourniture" ${ro?"disabled":""}></td><td><input data-p="pieces.${i}.qte" data-num type="number" min="0" step="any" value="${esc(l.qte??"")}" aria-label="Quantité" ${ro?"disabled":""}></td>
+    <td><input data-p="pieces.${i}.pu" data-num type="number" min="0" step="any" value="${esc(l.pu??"")}" aria-label="Prix unitaire" ${ro?"disabled":""}></td><td class="n" data-lt="${i}">${fM(fgLigne(l))}</td>
+    <td><input data-p="pieces.${i}.four" value="${esc(l.four||"")}" list="fg_four" aria-label="Fournisseur / N° bon" ${ro?"disabled":""}></td>
+    <td><select data-p="pieces.${i}.etat" aria-label="État" ${ro?"disabled":""}><option value=""></option>${FG_ETATS.map(z=>`<option${z===l.etat?" selected":""}>${z}</option>`).join("")}</select></td>
+    <td>${ro?"":`<button class="btn sm" data-fgrm="${i}" aria-label="Retirer la ligne ${i+1}">×</button>`}</td></tr>`;
+  const dev=esc(P.seuils.devise||"GNF");
+  const moIn=k=>fgIn(`mo.${k}`,`Main-d'œuvre ${FG_DEPS[k].l} (${dev})`,{t:"num",dis:!(r.deps&&r.deps[k])&&!has(fgGet(r,"mo."+k))});
+  return`<div class="panel"><h3>Pièces remplacées et fournitures</h3>
+   <div class="tw"><table class="fgpt"><thead><tr><th class="n">N°</th><th>Département</th><th>Pièce / fourniture</th><th class="n">Quantité</th><th class="n">Prix unitaire (${dev})</th><th class="n">Total ligne</th><th>Fournisseur / N° bon</th><th>État</th><th></th></tr></thead>
+   <tbody>${L.map(row).join("")||`<tr><td colspan="9" class="empty">Aucune pièce saisie.</td></tr>`}</tbody><tfoot><tr><td colspan="5">TOTAL PIÈCES</td><td class="n" id="fgTP">${fM(x.pieces)}</td><td colspan="3"></td></tr></tfoot></table></div>
+   <datalist id="fg_four">${opts("fournisseurs").map(z=>`<option value="${esc(z)}">`).join("")}</datalist>
+   ${ro?"":`<button class="btn" id="fgAddP" style="margin-top:8px">+ Ajouter une pièce</button>`}
+   <label class="fgcb${L.length&&!r.ancRem?" need":""}"><input type="checkbox" data-p="ancRem" data-bool ${r.ancRem?"checked":""} ${ro?"disabled":""}> <b>Anciennes pièces remises au responsable logistique</b> (conservation physique) ${L.length?'<span class="anom">— obligatoire pour valider la sortie</span>':""}</label></div>
+  <div class="panel"><h3>Récapitulatif financier (${dev})</h3><div class="fgfin">
+   <div class="fg">${FG_DK.map(moIn).join("")}${fgIn("transp",`Transport : pièces, mécanicien, remorquage (${dev})`,{t:"num"})}${fgIn("divers",`Divers (${dev})`,{t:"num"})}</div>
+   <table class="fgrec" id="fgRec">${fgRecRows(r,x)}</table></div>
+   <p class="muted" style="font-size:12.5px;margin:8px 0 0">Le total général est repris automatiquement dans le coût cumulé du camion (fiche camion, rapport « Coûts par camion ») et dans l'historique garage.</p>
+   ${fgNext(4,"Valider pièces et coûts")}</div>`;
+}
+function fgRecRows(r,x){const dev=esc(P.seuils.devise||"GNF");return[["Total pièces",x.pieces],...FG_DK.map(k=>[`Main-d'œuvre ${FG_DEPS[k].l}`,num(fgGet(r,"mo."+k))]),["Transport (pièces, mécanicien, remorquage)",num(r.transp)],["Divers",num(r.divers)]].map(([l,v])=>`<tr><th>${esc(l)}</th><td class="n">${fM(v)}</td></tr>`).join("")+`<tr class="tot"><th>TOTAL GÉNÉRAL INTERVENTION</th><td class="n">${fM(x.total)} ${dev}</td></tr>`}
+function fgTabSortie(r,x,ro){
+  const bl=fgExitBlock(r);const canRL=isAdmin()||myVal()==="logistique";
+  const rows=FG_SORTIE.map((l,i)=>{const n=i+1;if(n===5){const v=(r.pieces||[]).length?(r.ancRem?"Oui":"Non"):"Oui";return`<tr><td class="n">5</td><td>${esc(l)}</td><td>${pill(v,v==="Oui"?"ok":"bad")}</td><td class="muted">${(r.pieces||[]).length?"Repris de l'onglet Pièces & coûts":"Aucune pièce changée"}</td></tr>`}
+    const c=fgGet(r,`sc.${n}`)||{};return`<tr><td class="n">${n}</td><td>${esc(l)}</td><td><div class="fgst yn">${["Oui","Non"].map(v=>`<button type="button" class="${v==="Oui"?"sOK":"sAR"}${c.v===v?" on":""}" data-sc="${n}" data-v="${v}" ${ro?"disabled":""}>${v}</button>`).join("")}</div></td>
+      <td><input class="fgobs${c.v==="Non"&&!String(c.o||"").trim()?" need":""}" data-p="sc.${n}.o" value="${esc(c.o||"")}" placeholder="Observations" aria-label="Observation ${n}" ${ro?"disabled":""}></td></tr>`}).join("");
+  return`${x.secAR.length?`<div class="fgalert crit" role="alert"><b>⛔ Sortie bloquée — point(s) de sécurité « AR » :</b><ul>${x.secAR.map(p=>`<li>${esc(fgPtLabel(p))}</li>`).join("")}</ul></div>`:""}
+  <div class="panel"><h3>Check-list de sortie</h3><div class="tw"><table class="fgsc"><thead><tr><th class="n">N°</th><th>Vérification</th><th>Oui / Non</th><th>Observations</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="fg" style="margin-top:12px">${fgIn("kmout","Kilométrage à la sortie (km)",{t:"num",req:1,err:has(r.kmout)&&has(r.kmin)&&num(r.kmout)<num(r.kmin),hint:has(r.kmin)?`Doit être ≥ ${fN(r.kmin)} km (entrée).`:""})}
+    <div class="f"><label for="fg_decision">Décision de sortie <i>*</i></label><select id="fg_decision" data-p="decision" ${ro?"disabled":""}><option value=""></option>${FG_DEC.map(d=>{const w=fgDecWhy(r,d);return`<option${d===r.decision?" selected":""} ${w&&d!==r.decision?"disabled":""}>${esc(d)}${w?" — bloqué":""}</option>`}).join("")}</select>${r.decision&&fgDecWhy(r,r.decision)?`<span class="hint anom">${esc(fgDecWhy(r,r.decision))}</span>`:""}</div>
+    ${fgIn("reserves","Réserves / travaux restants",{t:"area",full:1,req:r.decision==="Apte avec réserve",err:r.decision==="Apte avec réserve"&&!String(r.reserves||"").trim()})}</div></div>
+  <div class="panel"><h3>Circuit de signatures horodatées</h3>
+   <div class="fgsigs">${FG_SIGS.map(([k,l],i)=>`<div class="fgsigc${fgSig(r,k)?" ok":""}"><div class="fgsigt">${i+1}. ${esc(l)}</div>${k==="meca"?`<div class="fgvisas">${x.act.map(d=>`<span class="${fgSig(r,"visa"+d)?"ok":""}">Visa ${esc(FG_DEPS[d].l)} : ${fgSig(r,"visa"+d)?"✓ "+esc(r.sig["visa"+d].nom):"—"}</span>`).join("")}</div>`:""}${fgSigBtn(k,l,ro,k==="rl"?(bl.length||!canRL):k==="chef"?!fgSig(r,"meca"):k==="chauf"?!fgSig(r,"chef"):false,k==="rl")}</div>`).join("")}</div>
+   ${fgClosed(r)?"":`<div class="fgexit"><button class="btn ok big" id="fgExitB" ${bl.length||!canRL||ro?"disabled":""}>✓ Valider la sortie du garage</button>
+    ${!canRL?`<p class="muted">Réservé au responsable logistique (ou à un administrateur).</p>`:""}${bl.length?`<div class="fgerr"><b>Sortie impossible tant que :</b><ul>${bl.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`:`<p class="ok-note">Tout est conforme : le responsable logistique peut signer et clôturer. Le camion redevient disponible.</p>`}</div>`}</div>`;
+}
+function fgSigBtn(k,l,ro,lock,isRL){const s=fgSig(FGD,k);
+  if(s)return`<div class="fgsigd">${s.img?`<img src="${s.img}" alt="Signature de ${esc(s.nom)}">`:""}<b>${esc(s.nom)}</b><small>${esc(fgDT(s.le))}${s.par&&nameOf(s.par)&&nameOf(s.par)!==s.nom?" · saisi par "+esc(nameOf(s.par)):""}</small>${ro||isRL?"":`<button class="btn sm ghost" data-fgunsign="${k}">Annuler la signature</button>`}</div>`;
+  if(ro||isRL)return`<span class="muted">${isRL&&!fgClosed(FGD)?"Signature par « Valider la sortie du garage »":"Non signé"}</span>`;
+  return`<button class="btn sm" data-fgsign="${k}" data-l="${esc(l)}" ${lock?"disabled":""}>✍ Signer</button>`}
+
+/* --- signature (nom + date/heure + tracé facultatif) ------------------ */
+function fgSignDlg(k,l,then){
+  const def=k==="meca"?FGD.meca:k==="chauf"?FGD.chauffeur:k==="rl"?(ME&&ME.nom)||"":k.startsWith("visa")?fgGet(FGD,`dm.${k.slice(4)}.tech`)||"":"";
+  const lst=k==="chef"||k==="soudchef"?opts("chefsAtelier"):k==="chauf"?opts("@chauffeurs"):opts("mecaniciens");
+  $("#modal").innerHTML=`<div class="ov" id="ov"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="mt" style="width:min(520px,100%)">
+    <header><h2 id="mt">${esc(l)}</h2><button class="btn sm" data-close aria-label="Fermer">✕</button></header>
+    <form class="bd" id="sgF" novalidate><div class="fg" style="grid-template-columns:1fr"><div class="f"><label for="sg_nom">Nom et prénom <i>*</i></label><input id="sg_nom" list="sg_dl" value="${esc(def)}" autocomplete="off"><datalist id="sg_dl">${lst.map(z=>`<option value="${esc(z)}">`).join("")}</datalist><span class="em" id="sg_em" hidden>Indiquez le nom.</span></div>
+      <div class="f"><label>Signature manuscrite (facultatif : au doigt ou à la souris)</label><canvas id="sgPad" class="sgpad" width="460" height="140" aria-label="Zone de signature"></canvas><button type="button" class="btn sm ghost" id="sgClr" style="align-self:flex-start">Effacer le tracé</button></div>
+      <p class="muted" style="margin:0;font-size:12.5px">Date et heure enregistrées automatiquement : ${esc(new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))}, depuis le compte de ${esc(ME?ME.nom||ME.email:"")}.</p></div></form>
+    <footer><div></div><div style="display:flex;gap:8px"><button class="btn" type="button" data-close>Annuler</button><button class="btn pri" type="submit" form="sgF">Valider et signer</button></div></footer></div></div>`;
+  const cv=$("#sgPad"),cx=cv.getContext("2d");let draw=false,inked=false;cx.lineWidth=2.4;cx.lineCap="round";cx.strokeStyle="#10224a";
+  const pt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+  cv.onpointerdown=e=>{draw=true;cv.setPointerCapture(e.pointerId);const[a,b]=pt(e);cx.beginPath();cx.moveTo(a,b)};
+  cv.onpointermove=e=>{if(!draw)return;const[a,b]=pt(e);cx.lineTo(a,b);cx.stroke();inked=true};
+  cv.onpointerup=cv.onpointercancel=()=>draw=false;
+  $("#sgClr").onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);inked=false};
+  $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.closest("[data-close]"))closeForm()});
+  $("#sgF").onsubmit=e=>{e.preventDefault();const nom=$("#sg_nom").value.trim();if(!nom){$("#sg_em").hidden=false;return}
+    FGD.sig=FGD.sig||{};FGD.sig[k]={nom,le:new Date().toISOString(),par:ME&&ME.id,...(inked?{img:cv.toDataURL("image/png")}:{})};closeForm();then&&then()};
+  setTimeout(()=>$("#sg_nom").focus(),30);
+}
+
+/* --- interactions de l'éditeur ---------------------------------------- */
+function fgRender(){const y=window.scrollY;schedule(true);requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo(0,y)))}
+function fgLive(){ // met à jour les calculs sans redessiner les champs (pas de perte de saisie)
+  if(!FGD)return;const x=fgCalc(FGD);
+  const j=$("#fgJours");if(j)j.textContent=x.jours!==""?fN(x.jours,1)+" jour(s)"+(fgClosed(FGD)?"":" (en cours)"):"—";
+  (FGD.pieces||[]).forEach((l,i)=>{const c=document.querySelector(`[data-lt="${i}"]`);if(c)c.textContent=fM(fgLigne(l))});
+  const tp=$("#fgTP");if(tp)tp.textContent=fM(x.pieces);const rc=$("#fgRec");if(rc)rc.innerHTML=fgRecRows(FGD,x);
+  const vi=$("#fgVehInfo");if(vi)vi.textContent=vehInfo(FGD.veh);
+}
+function fgBind(){
+  const v=$("#view");if(!FGD)return;
+  v.oninput=e=>{const t=e.target;if(!t.dataset||!t.dataset.p||t.type==="radio"||t.type==="checkbox")return;
+    let val=t.value;if(t.dataset.num!==undefined)val=t.value===""?"":Number(t.value);fgSet(FGD,t.dataset.p,val);
+    if(t.classList.contains("fgobs"))t.classList.toggle("need",t.placeholder.includes("obligatoire")&&!t.value.trim());fgLive();fgAuto()};
+  v.onchange=e=>{const t=e.target;
+    if(t.dataset.fgveh!==undefined){const r=vehResolve(t.value);if(r&&r!==t.value){t.value=r;FGD.veh=r}const vv=C.vByImmat[FGD.veh];
+      if(vv&&!FGID){if(!FGD.chauffeur&&vv.chauffeur)FGD.chauffeur=vv.chauffeur;if(!has(FGD.kmin)&&has(vv.km))FGD.kmin=vv.km;const ch=C.chByNom[FGD.chauffeur];if(!FGD.tel&&ch&&ch.tel)FGD.tel=ch.tel;fgRender()}fgLive();return}
+    if(t.dataset.dep){FGD.deps=FGD.deps||{};if(t.checked)FGD.deps[t.dataset.dep]=1;else delete FGD.deps[t.dataset.dep];fgAuto();fgRender();return}
+    if(t.dataset.bool!==undefined){fgSet(FGD,t.dataset.p,t.checked?true:undefined);fgAuto();fgRender();return}
+    if(t.type==="radio"&&t.dataset.p){fgSet(FGD,t.dataset.p,t.value);fgAuto();fgRender();return}
+    if(t.tagName==="SELECT"&&t.dataset.p){fgSet(FGD,t.dataset.p,t.value);fgAuto();if(t.dataset.p==="decision")fgRender();return}
+    if(t.dataset.p==="chauffeur"&&!FGD.tel){const ch=C.chByNom[t.value];if(ch&&ch.tel){FGD.tel=ch.tel;fgRender()}}};
+  v.onclick=async e=>{
+    const tb=e.target.closest("[data-fgtab]");if(tb&&!tb.disabled){FGTAB=tb.dataset.fgtab;FGERR=null;if(FGID&&!fgRO())fgSave(true);schedule(true);window.scrollTo(0,0);return}
+    const ck=e.target.closest("[data-ck]");if(ck){const[k,n]=ck.dataset.ck.split(".");const cur=fgGet(FGD,`ck.${k}.${n}.s`);fgSet(FGD,`ck.${k}.${n}.s`,cur===ck.dataset.v?undefined:ck.dataset.v);fgAuto();
+      const tr=ck.closest("tr");const s=fgGet(FGD,`ck.${k}.${n}.s`);tr.querySelectorAll("[data-ck]").forEach(b=>{b.classList.toggle("on",b.dataset.v===s);b.setAttribute("aria-checked",b.dataset.v===s)});
+      tr.classList.toggle("ar",s==="AR");const ob=tr.querySelector(".fgobs");ob.placeholder=s==="AR"?"Observation / défaut obligatoire":"Observation";ob.classList.toggle("need",s==="AR"&&!ob.value.trim());if(s==="AR"&&!ob.value.trim())ob.focus();
+      fgTabsRefresh();return}
+    const sc=e.target.closest("[data-sc]");if(sc){const n=sc.dataset.sc;const cur=fgGet(FGD,`sc.${n}.v`);fgSet(FGD,`sc.${n}.v`,cur===sc.dataset.v?undefined:sc.dataset.v);fgAuto();fgRender();return}
+    const nx=e.target.closest("[data-fgnext]");if(nx){const st=+nx.dataset.fgnext;const er=fgStepErr(FGD,st);if(er.length){FGERR=er;fgRender();return}
+      FGERR=null;FGD.etape=st+1;if(!(await fgSave()))return;const x=fgCalc(FGD);FGTAB=st===1?"id":st===2?"d"+x.act[0]:st===3?"pieces":"sortie";toast(`Étape ${st} validée. Suite : ${FG_STEPS[st]}`);schedule(true);window.scrollTo(0,0);return}
+    if(e.target.closest("#fgSaveB")){fgSave();return}
+    if(e.target.closest("#fgPdf")){fgPrint(FGD);return}
+    if(e.target.closest("#fgAddP")){FGD.pieces=FGD.pieces||[];const x=fgCalc(FGD);FGD.pieces.push({dep:x.act.length===1?FG_DEPS[x.act[0]].l:""});fgAuto();fgRender();return}
+    const rm=e.target.closest("[data-fgrm]");if(rm){FGD.pieces.splice(+rm.dataset.fgrm,1);fgAuto();fgRender();return}
+    const sg=e.target.closest("[data-fgsign]");if(sg){fgSignDlg(sg.dataset.fgsign,sg.dataset.l,()=>{fgSave(true);fgRender()});return}
+    const us=e.target.closest("[data-fgunsign]");if(us){delete FGD.sig[us.dataset.fgunsign];fgAuto();fgRender();return}
+    if(e.target.closest("#fgExitB")){if(fgExitBlock(FGD).length)return;fgSignDlg("rl","Responsable logistique — clôture du dossier",async()=>{
+      FGD.statut=FG_CLOS;if(!FGD.sortie)FGD.sortie=nowDT();if(!(await fgSave()))return;fgAfterExit(FGD);schedule(true)});return}
+    if(e.target.closest("#fgReopen")){delete FGD.sig.rl;FGD.statut="EN COURS";FGD.sortie=undefined;delete FGD.sortie;await fgSave();toast("Fiche rouverte");schedule(true)}
+  };
+}
+function fgTabsRefresh(){const x=fgCalc(FGD);document.querySelectorAll(".fgtab[data-fgtab^='d']").forEach(b=>{const k=b.dataset.fgtab.slice(1),d=x.dep[k];if(!d)return;const s=b.querySelector(".fgti");if(s){s.className="fgti "+(x.secAR.some(p=>p[0]===k)?"bad":d.ok?"ok":d.ar?"bad":"");s.textContent=`${d.ok?"✓ ":""}${d.done}/${d.tot}${d.ar?` · ${d.ar} AR`:""}${x.secAR.some(p=>p[0]===k)?" ⚠":""}`}});
+  const p=$(".fgprog");if(p&&FGTAB.startsWith("d")){const d=x.dep[FGTAB.slice(1)];p.innerHTML=`${d.done}/${d.tot} renseignés${d.ar?` · <b class="anom">${d.ar} à réparer</b>`:""}`}}
+// Après la clôture : kilométrage du camion mis à jour, puis nouvelle position demandée s'il est encore « au garage »
+async function fgAfterExit(r){
+  toast("Sortie validée : le camion redevient disponible");
+  const v=S.vehicules.find(x=>x.immat===r.veh);
+  if(v&&canW("vehicules")&&has(r.kmout)&&num(r.kmout)>num(v.km)){const{id,...rest}=v;try{await putDoc("vehicules",id,{...rest,km:num(r.kmout),...(/garage/i.test(v.loc||"")?{}:{maj:TODAY})})}catch(e){}}
+  setTimeout(()=>askNewLoc(r.veh),400);
+}
+
+/* --- PDF officiel (6 pages) ---------------------------------------------- */
+function fgPrintHTML(r){
+  const x=fgCalc(r),dev=esc(P.seuils.devise||"GNF"),N=6;
+  const hd=(p,t)=>`<header class="fp-h"><img src="${LOGO}" alt="ToTrans S.A.R.L"><div class="fp-t"><div class="fp-co">ToTrans S.a.r.l · Service Logistique / Garage</div><h1>FICHE GÉNÉRALE D'ENTRETIEN — ${esc(String(r.marque||"").toUpperCase())}</h1><div class="fp-st">${esc(t)}</div></div>
+    <div class="fp-n"><div>N° <b>${esc(r.num)}</b></div><div>Tracteur <b>${esc(r.veh||"—")}</b></div><div>Remorque <b>${esc(r.rem||"—")}</b></div><div class="fp-pg">Page ${p} / ${N}</div></div></header>`;
+  const ft=`<footer class="fp-f">${esc(r.num)} · édité le ${new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} depuis ToTrans Flotte · ${fgClosed(r)?"Dossier clôturé":"Dossier en cours : "+esc(x.statut)}</footer>`;
+  const kv=rows=>`<table class="fp-kv">${rows.map(rw=>`<tr>${rw.map(([l,v,cs])=>`<th>${esc(l)}</th><td${cs?` colspan="${cs}"`:""}>${v||""}</td>`).join("")}</tr>`).join("")}</table>`;
+  const sg=(k,l)=>{const s=fgSig(r,k);return`<div class="fp-sig"><div class="fp-sgt">${esc(l)}</div><div>Nom : <b>${s?esc(s.nom):""}</b></div><div>Date / heure : ${s?esc(fgDT(s.le)):""}</div><div class="fp-sgi">${s&&s.img?`<img src="${s.img}" alt="">`:s?'<span class="fp-val">✓ Validé électroniquement</span>':""}</div></div>`};
+  const box=(t,b)=>`<div class="fp-box"><div class="fp-lab">${esc(t)}</div>${b?esc(b).replace(/\n/g,"<br>"):'<span class="fp-empty"></span>'}</div>`;
+  const p1=`<section class="fp">${hd(1,"Identification & diagnostic")}
+    ${kv([[["N° de fiche",`<b>${esc(r.num)}</b>`],["Marque / modèle",esc(r.marque)]],[["Immatriculation tracteur",esc(r.veh)+(r.veh&&C.vByImmat[r.veh]?` (N° parc ${esc(C.vByImmat[r.veh].camion||"")})`:"")],["Immatriculation remorque",esc(r.rem)]],
+      [["Kilométrage entrée",has(r.kmin)?fN(r.kmin)+" km":""],["Priorité",esc(r.prio)]],[["Chauffeur",esc(r.chauffeur)],["Téléphone chauffeur",esc(r.tel)]],[["Apprenti",esc(r.apprenti)],["Lieu de la panne",esc(r.lieu)]],
+      [["Garage / atelier",esc(r.garage)],["Mécanicien responsable",esc(r.meca)]],[["Entrée (date / heure)",fDT(r.entree)],["Sortie prévue",fD(r.sprev)]],[["Sortie réelle",fDT(r.sortie)],["Durée d'immobilisation",x.jours!==""?fN(x.jours,1)+" jour(s)":""]]])}
+    <h2>Diagnostic</h2>${box("Panne signalée par le chauffeur",r.panne)}${box("Diagnostic du mécanicien",r.diag)}
+    <table class="fp-kv"><tr><th>Type de panne</th>${FG_TYPES.map(([t,h])=>`<td class="${t==="Sécurité"?"fp-rose":""}"><span class="fp-cb">${r.tpanne===t?"☒":"☐"}</span> <b>${t}</b> <small>(${esc(h)})</small></td>`).join("")}</tr></table>
+    <table class="fp-kv"><tr><th>Départements concernés</th>${FG_DK.map((k,i)=>`<td><span class="fp-cb">${r.deps&&r.deps[k]?"☒":"☐"}</span> ${i+1}. ${FG_DEPS[k].l} : <b>${r.deps&&r.deps[k]?"Oui":"Non"}</b></td>`).join("")}</tr></table>
+    <div class="fp-leg"><b>Codification des points de contrôle :</b> <b>OK</b> = bon état · <b>AR</b> = à réparer (observation obligatoire) · <b>F</b> = fait, réparé. <span class="fp-rose">Ligne rose</span> = point de sécurité : sortie interdite tant qu'il reste « AR ».</div>
+    <div class="fp-leg">Workflow : 1. Entrée atelier → 2. Diagnostic & orientation → 3. Exécution & contrôles départements → 4. Pièces & coûts (GNF) → 5. Contrôle de sortie & validation. Situation actuelle : <b>${esc(x.statut)}</b>.</div>${ft}</section>`;
+  const dep=(k,p)=>{const D=FG_DEPS[k],on=r.deps&&r.deps[k];let g0="";
+    const rows=D.pts.map(([g,l],i)=>{const n=i+1,c=on?fgGet(r,`ck.${k}.${n}`)||{}:{},sec=FG_SEC.has(k+n);const h=g!==g0?`<tr class="fp-g"><td colspan="6">${esc(g)}</td></tr>`:"";g0=g;
+      return h+`<tr class="${sec?"fp-rose":""}"><td class="c">${n}</td><td>${esc(l)}${sec?" <b>(S)</b>":""}</td>${["OK","AR","F"].map(s=>`<td class="c fp-s">${c.s===s?"✕":""}</td>`).join("")}<td>${esc(c.o||"")}</td></tr>`}).join("");
+    const m=fgGet(r,`dm.${k}`)||{};
+    return`<section class="fp">${hd(p,`Département ${p-1}. ${D.l} — ${D.pts.length} points`)}
+      ${on?"":`<div class="fp-nc">Département non concerné par ce dossier.</div>`}
+      ${D.note?`<div class="fp-alert${k==="S"?" crit":""}"><b>${k==="S"?"⚠ RÈGLE ATELIER SOUDURE :":"RAPPEL :"}</b> ${esc(D.note)}${k==="S"&&on?` — Batteries débranchées : <b>${r.batt?"OUI":"NON"}</b>`:""}${k==="S"?" Toute intervention sur le châssis, la sellette ou le pivot exige la validation du chef d'atelier.":""}</div>`:""}
+      ${kv([[["Technicien",esc(m.tech)],["Heure début",fDT(m.hd)],["Heure fin",fDT(m.hf)]]])}
+      <table class="fp-ck"><thead><tr><th class="c">N°</th><th>Point de contrôle</th><th class="c">OK</th><th class="c">AR</th><th class="c">F</th><th>Observations / défauts</th></tr></thead><tbody>${rows}</tbody></table>
+      ${box("Travaux effectués",m.trav)}
+      <div class="fp-visas">${k==="S"?sg("soudchef","Validation chef d'atelier (châssis / sellette / pivot)"):""}${sg("visa"+k,"Visa du département "+D.l)}</div>${ft}</section>`};
+  const L=r.pieces||[];
+  const p6=`<section class="fp">${hd(6,"Pièces & coûts · Essai, sortie & validation")}
+    <table class="fp-ck fp-pc"><thead><tr><th class="c">N°</th><th>Département</th><th>Pièce / fourniture</th><th class="c">Qté</th><th class="r">P.U. (${dev})</th><th class="r">Total (${dev})</th><th>Fournisseur / N° bon</th><th>État</th></tr></thead>
+    <tbody>${(L.length?L:[{},{},{}]).map((l,i)=>`<tr><td class="c">${L.length?i+1:""}</td><td>${esc(l.dep||"")}</td><td>${esc(l.des||"")}</td><td class="c">${has(l.qte)?fN(l.qte,2).replace(/,00$/,""):""}</td><td class="r">${has(l.pu)?fM(l.pu):""}</td><td class="r">${L.length?fM(fgLigne(l)):""}</td><td>${esc(l.four||"")}</td><td>${esc(l.etat||"")}</td></tr>`).join("")}</tbody></table>
+    <div class="fp-2"><table class="fp-kv fp-rec">${[["Total pièces",x.pieces],...FG_DK.map(k=>[`Main-d'œuvre ${FG_DEPS[k].l}`,num(fgGet(r,"mo."+k))]),["Transport (pièces, mécanicien, remorquage)",num(r.transp)],["Divers",num(r.divers)]].map(([l,v])=>`<tr><th>${esc(l)}</th><td class="r">${fM(v)}</td></tr>`).join("")}<tr class="fp-tot"><th>TOTAL GÉNÉRAL INTERVENTION</th><td class="r">${fM(x.total)} ${dev}</td></tr></table>
+      <div><table class="fp-ck"><thead><tr><th class="c">N°</th><th>Check-list de sortie</th><th class="c">Oui</th><th class="c">Non</th><th>Observations</th></tr></thead><tbody>${FG_SORTIE.map((l,i)=>{const n=i+1;const v=n===5?((L.length?(r.ancRem?"Oui":"Non"):(fgClosed(r)||r.ancRem?"Oui":""))):fgGet(r,`sc.${n}.v`);return`<tr class="${n===5?"fp-rose":""}"><td class="c">${n}</td><td>${esc(l)}</td><td class="c fp-s">${v==="Oui"?"✕":""}</td><td class="c fp-s">${v==="Non"?"✕":""}</td><td>${esc(n===5?"":fgGet(r,`sc.${n}.o`)||"")}</td></tr>`}).join("")}</tbody></table>
+      ${kv([[["Km entrée",has(r.kmin)?fN(r.kmin):""],["Km sortie",has(r.kmout)?fN(r.kmout):""]]])}</div></div>
+    <table class="fp-kv"><tr><th>Décision de sortie</th>${FG_DEC.map(d=>`<td><span class="fp-cb">${r.decision===d?"☒":"☐"}</span> ${esc(d)}</td>`).join("")}</tr></table>
+    ${box("Réserves / travaux restants",r.reserves)}
+    <div class="fp-sigs">${sg("meca","1. Mécanicien / Réparateur")}${sg("chef","2. Chef d'atelier")}${sg("chauf","3. Chauffeur (réception du véhicule)")}${sg("rl","4. Responsable logistique (clôture)")}</div>
+    <div class="fp-leg">Visas des départements : ${x.act.map(k=>`${FG_DEPS[k].l} ${fgSig(r,"visa"+k)?"✓ "+esc(r.sig["visa"+k].nom):"—"}`).join(" · ")||"—"}</div>${ft}</section>`;
+  return`<div class="fpw">${p1}${dep("M",2)}${dep("E",3)}${dep("T",4)}${dep("S",5)}${p6}</div>`;
+}
+function fgPrint(r){document.body.classList.add("print-fg");printA4(fgPrintHTML(r),`Fiche garage ${r.num} ${r.veh||""}`);const off=()=>{document.body.classList.remove("print-fg");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off)}
+
+/* --- historique garage par camion (tracteur ou remorque) --------------- */
+let FGH="";
+function fgStats(list){const cs=list.map(f=>fgCalc(f));return{n:list.length,open:list.filter(fgOpenRec).length,j:sum(cs,c=>c.jours),pieces:sum(cs,c=>c.pieces),mo:sum(cs,c=>c.mo),ann:sum(cs,c=>c.annexes),tot:sum(cs,c=>c.total)}}
+function vFGHist(){
+  const keys=[...new Set(S.garage.flatMap(f=>[f.veh,f.rem]).filter(Boolean))];
+  const per=keys.map(k=>{const l=S.garage.filter(f=>f.veh===k||f.rem===k);const v=C.vByImmat[k];return{k,v,role:S.garage.some(f=>f.veh===k)?"Tracteur":"Remorque",...fgStats(l)}}).sort((a,b)=>b.tot-a.tot);
+  const sel=`<input id="fghQ" list="fgh_dl" value="${esc(FGH)}" placeholder="Tracteur ou remorque (immatriculation, N° de parc)" aria-label="Camion" class="ficheq" autocomplete="off"><datalist id="fgh_dl">${keys.sort().map(k=>`<option value="${esc(k)}">`).join("")}</datalist>${FGH?`<button class="btn" id="fghAll">Tous les camions</button>`:""}`;
+  const dev=esc(P.seuils.devise||"GNF");
+  const head=`<div class="ph"><div><h1>Historique garage par camion</h1><p>Toutes les fiches générales d'un tracteur ou d'une remorque, cumul des coûts pièces et main-d'œuvre (${dev}) et jours d'immobilisation.</p></div><div class="acts">${sel}</div></div>`;
+  if(!FGH){const g=fgStats(S.garage);
+    return head+`<div class="tiles">${tile("Fiches garage",g.n,g.open+" en cours","var(--navy)")}${tile("Jours d'immobilisation",fN(g.j,1),"cumul","#d97a00")}${tile("Pièces",fM(g.pieces),dev,"#2f6fd6")}${tile("Main-d'œuvre",fM(g.mo),dev,"#8e5bb0")}${tile("Total interventions",fM(g.tot),dev,"var(--bad)")}</div>
+      <div class="panel"><h3>Cumul par camion <span class="muted">(${per.length})</span></h3><div class="tw" id="fghT">${tableHTML(per,[c_("Immatriculation",x=>plate(x.k)),c_("Rôle",x=>esc(x.role)),c_("Fiches",x=>x.n,"n",{sum:x=>x.n,plain:1}),c_("En cours",x=>x.open||"","n"),c_("Jours immob.",x=>fN(x.j,1),"n",{sum:x=>x.j,plain:1}),c_("Pièces",x=>fM(x.pieces),"n",{sum:x=>x.pieces}),c_("Main-d'œuvre",x=>fM(x.mo),"n",{sum:x=>x.mo}),c_("Transport et divers",x=>fM(x.ann),"n",{sum:x=>x.ann}),c_("Total",x=>`<b>${fM(x.tot)}</b>`,"n",{sum:x=>x.tot})],{empty:"Aucune fiche garage enregistrée."})}</div></div>`}
+  const l=S.garage.filter(f=>f.veh===FGH||f.rem===FGH).sort((a,b)=>String(b.entree||"").localeCompare(String(a.entree||"")));FG_HROWS=l;const g=fgStats(l);
+  const byDep=FG_DK.map(k=>[FG_DEPS[k].l,l.filter(f=>f.deps&&f.deps[k]).length,sum(l,f=>fgGet(f,"mo."+k)),sum(l,f=>sum((f.pieces||[]).filter(p=>p.dep===FG_DEPS[k].l),fgLigne))]);
+  return head+`<div class="panel"><div class="fiche-h">${plate(FGH,false)}${C.vByImmat[FGH]?`<span style="font-family:var(--f-display);font-size:20px;font-weight:700">${esc(C.vByImmat[FGH].camion||"")} · ${esc(C.vByImmat[FGH].type||"")}</span>`:'<span class="muted">Remorque (hors parc tracteurs)</span>'}${C.vByImmat[FGH]?pill(cv(C.vByImmat[FGH]).statut):""}</div></div>
+    <div class="tiles">${tile("Passages au garage",g.n,g.open+" en cours","var(--navy)")}${tile("Jours d'immobilisation",fN(g.j,1),"cumul","#d97a00")}${tile("Pièces",fM(g.pieces),dev,"#2f6fd6")}${tile("Main-d'œuvre",fM(g.mo),dev,"#8e5bb0")}${tile("Transport et divers",fM(g.ann),dev,"#4f8f5f")}${tile("Total",fM(g.tot),dev,"var(--bad)")}</div>
+    <div class="panel"><h3>Fiches générales <span class="muted">(${l.length})</span></h3><div class="tw" data-fgh>${tableHTML(l,[c_("N° fiche",f=>`<b style="white-space:nowrap">${esc(f.num)}</b>`),c_("Entrée",f=>fDT(f.entree),"d"),c_("Sortie",f=>fDT(f.sortie)||'<span class="muted">en cours</span>',"d"),c_("Tracteur / remorque",f=>esc(f.veh)+(f.rem?" + "+esc(f.rem):"")),c_("Type",f=>esc(f.tpanne||"")),c_("Départements",f=>esc(fgActive(f).map(k=>FG_DEPS[k].l).join(", "))),c_("Diagnostic",f=>esc(f.diag||f.panne||""),"w"),c_("Jours",f=>fN(fgCalc(f).jours,1),"n"),c_("Pièces",f=>fM(fgCalc(f).pieces),"n",{sum:f=>fgCalc(f).pieces}),c_("Main-d'œuvre",f=>fM(fgCalc(f).mo),"n",{sum:f=>fgCalc(f).mo}),c_("Total",f=>`<b>${fM(fgCalc(f).total)}</b>`,"n",{sum:f=>fgCalc(f).total}),c_("Statut",f=>fgPill(f))],{empty:"Aucune fiche pour ce camion."})}</div></div>
+    <div class="panel"><h3>Répartition par département</h3><div class="tw">${tableHTML(byDep,[c_("Département",d=>esc(d[0])),c_("Fiches",d=>d[1],"n"),c_("Main-d'œuvre",d=>fM(d[2]),"n",{sum:d=>d[2]}),c_("Pièces affectées",d=>fM(d[3]),"n",{sum:d=>d[3]})])}</div></div>`;
+}
+let FG_HROWS=[];
+function fghBind(){const q=$("#fghQ");if(q){const goV=()=>{const r=vehResolve(q.value)||[...new Set(S.garage.map(f=>f.rem).filter(Boolean))].find(x=>nrm(x)===nrm(q.value));if(r){FGH=r;schedule(true)}};q.onchange=goV;q.onkeydown=e=>{if(e.key==="Enter")goV()}}
+  const a=$("#fghAll");if(a)a.onclick=()=>{FGH="";schedule(true)};
+  $("#view").onclick=e=>{const tr=e.target.closest("tbody tr[data-i]");if(!tr)return;const i=+tr.dataset.i;
+    if(tr.closest("#fghT")){const keys=[...new Set(S.garage.flatMap(f=>[f.veh,f.rem]).filter(Boolean))];const per=keys.map(k=>({k,tot:fgStats(S.garage.filter(f=>f.veh===k||f.rem===k)).tot})).sort((a,b)=>b.tot-a.tot);FGH=per[i].k;schedule(true);return}
+    if(tr.closest("[data-fgh]")){fgGo(FG_HROWS[i].id)}}}
+
+/* ======================================================================
    VUES LISTE (une par feuille de saisie)
    ====================================================================== */
 const c_=(l,v,f,o={})=>({l,v,f,...o});
@@ -1106,7 +1591,7 @@ const LIST_R={
    c_("Anomalies",v=>cv(v).anom.length?`<span class="anom">${esc(cv(v).anom.join(" · "))}</span>`:"","w")],
   click:v=>{FICHE=v.immat;go("fiche")}},
  indispo:{col:"vehicules",title:"Camions en panne ou au garage",noAdd:1,base:v=>cv(v).statut!==ST_OK,
-  sub:"Tous les camions indisponibles aujourd'hui : panne grave, panne sans solution, maintenance ou garage, accident. Ils redeviennent disponibles dès que la panne est RÉPARÉE, la maintenance TERMINÉE ou le camion remis en service.",
+  sub:"Tous les camions indisponibles aujourd'hui : panne grave, panne sans solution, maintenance ou garage, accident. Ils redeviennent disponibles dès que la panne est RÉPARÉE, la maintenance TERMINÉE ou le camion remis en service (même si sa localisation indique encore le garage).",
   filters:[["statut","Statut technique",STATUTS.filter(s=>s!==ST_OK),v=>cv(v).statut]],sort:(a,b)=>num(cv(b).jours)-num(cv(a).jours),
   cols:[c_("Immatriculation",v=>plate(v.immat,false)),c_("N° de parc",v=>`<b>${esc(v.camion)}</b>`),c_("Statut",v=>pill(cv(v).statut)),c_("Motif",v=>esc(cv(v).motif),"w"),c_("Garage",v=>esc(cv(v).garage)),
    c_("Pièce",v=>esc(cv(v).piece)),c_("Chauffeur",v=>esc(v.chauffeur||"—")),c_("Localisation",v=>esc(v.loc||"—")),c_("Depuis",v=>fD(cv(v).depuis),"d"),c_("Jours",v=>cv(v).jours,"n"),
@@ -1147,6 +1632,14 @@ const LIST_R={
   cols:[c_("Date",p=>fD(p.date),"d"),c_("Camion",p=>plate(p.veh)),c_("Gravité",p=>p.type===PT_GR?pill("GRAVE","bad"):p.type===PT_MIN?pill("MINEURE","amb"):""),c_("Organe",p=>esc(p.classif)),c_("Catégorie",p=>esc(catPanne(p))),
    c_("Nature",p=>esc(p.nature),"w"),c_("Garage",p=>esc(p.garage)),c_("Pièce",p=>esc(p.piece)+(p.dispo?`<br><span class="muted">${esc(p.dispo)}</span>`:"")),c_("Statut",p=>pill(p.statut)),
    c_("Jours immob.",p=>C.pn[p.id].jours,"n"),c_("Retard (j)",p=>C.pn[p.id].retard,"n"),c_("Coût estimatif",p=>fM(p.cout),"n",{sum:p=>p.cout}),c_("Diagnostic / observations",p=>esc([p.diag,p.obs].filter(Boolean).join(" · ")),"w"),c_("Contrôles",p=>C.pn[p.id].ctrl.length?`<span class="anom">${esc(C.pn[p.id].ctrl.join(" · "))}</span>`:"","w")]},
+ garage:{col:"garage",title:"Fiches générales d'entretien & réparation garage",addLbl:"+ Entrée au garage (nouvelle fiche)",sub:"Un dossier par entrée d'un ensemble routier (tracteur + remorque) au garage : entrée atelier → diagnostic → exécution par département (mécanique, électricité, tôlerie, soudure) → pièces et coûts → contrôle de sortie et validation. Tant que la fiche est ouverte, le camion est EN MAINTENANCE ; la clôture par le responsable logistique le rend disponible.",
+  filters:[["ouv","Afficher",["En cours","Clôturées"],f=>fgClosed(f)?"Clôturées":"En cours"],["etape","Étape",FG_STEPS,f=>fgClosed(f)?"":FG_STEPS[fgCalc(f).etape-1]],["prio","Priorité",FG_PRIO,f=>f.prio||""],["tpanne","Type de panne",FG_TYPES.map(t=>t[0]),f=>f.tpanne||""]],
+  sort:(a,b)=>String(b.entree||"").localeCompare(String(a.entree||"")),
+  cols:[c_("N° fiche",f=>`<b style="white-space:nowrap">${esc(f.num)}</b>`),c_("Entrée",f=>fDT(f.entree),"d"),c_("Tracteur",f=>plate(f.veh)),c_("Remorque",f=>f.rem?`<span class="plate">${esc(f.rem)}</span>`:""),c_("Priorité",f=>f.prio?pill(f.prio,/^1/.test(f.prio)?"bad":/^2/.test(f.prio)?"warn":"mute"):""),
+   c_("Type",f=>f.tpanne?pill(f.tpanne,f.tpanne==="Sécurité"?"crit":f.tpanne==="Majeure"?"warn":"amb"):""),c_("Départements",f=>esc(fgActive(f).map(k=>FG_DEPS[k].l).join(", "))),c_("Garage",f=>esc(f.garage)),c_("Mécanicien",f=>esc(f.meca)),
+   c_("Diagnostic",f=>{const t=String(f.diag||f.panne||"");return esc(t.length>110?t.slice(0,108)+"…":t)},"w"),c_("Étape / statut",f=>fgPill(f)+(fgCalc(f).secAR.length?` <span class="pill bad" title="Points de sécurité à réparer">⚠ ${fgCalc(f).secAR.length} sécurité</span>`:"")),
+   c_("Jours",f=>fgCalc(f).jours!==""?fN(fgCalc(f).jours,1):"","n"),c_("Total (GNF)",f=>fM(fgCalc(f).total),"n",{sum:f=>fgCalc(f).total})],
+  click:f=>fgGo(f.id)},
  maintenance:{col:"maintenances",title:"Maintenance",sub:"Une ligne par passage au garage. Statut EN COURS : le camion est EN MAINTENANCE. Les coûts réels se saisissent ici.",
   filters:[["statut","Statut",LOCK.statutsMaint,m=>m.statut]],sort:(a,b)=>String(b.entree||"").localeCompare(String(a.entree||"")),
   cols:[c_("Entrée",m=>fD(m.entree),"d"),c_("Camion",m=>plate(m.veh)),c_("Origine",m=>esc(m.origine)),c_("Type",m=>esc(m.type)),c_("Garage",m=>esc(m.garage)),c_("Travaux",m=>esc(m.travaux),"w"),
@@ -1177,7 +1670,7 @@ const LIST_R={
 function vList(){
   const L=LIST_R[R],E=ENT[L.col];const F=FILT[R]||(FILT[R]={q:"",...(R==="flotte"?{dispo:"Disponibles"}:R==="achats"&&(myVal()||isAdmin())?{moi:"À traiter par moi"}:{})});
   return`<div class="ph"><div><h1>${esc(L.title)}</h1><p>${esc(L.sub)}</p></div>
-    <div class="acts">${R==="indispo"&&canW("achats")?`<button class="btn" data-new="achats">+ Demande d'achat</button>`:""}${canW(L.col)&&!L.noAdd?`<button class="btn pri" data-new="${L.col}">+ Ajouter ${E.un==="intervention"||E.un==="entretien"?"une":["panne","mission","dépense","demande d'achat"].includes(E.un)?"une":"un"} ${esc(E.un)}</button>`:""}</div></div>
+    <div class="acts">${R==="indispo"&&canW("achats")?`<button class="btn" data-new="achats">+ Demande d'achat</button>`:""}${canW(L.col)&&L.addLbl?`<button class="btn pri" data-new="${L.col}">${esc(L.addLbl)}</button>`:""}${R==="garage"?`<a class="btn" href="#garagehist">Historique par camion</a>`:""}${canW(L.col)&&!L.noAdd&&!L.addLbl?`<button class="btn pri" data-new="${L.col}">+ Ajouter ${E.un==="intervention"||E.un==="entretien"?"une":["panne","mission","dépense","demande d'achat"].includes(E.un)?"une":"un"} ${esc(E.un)}</button>`:""}</div></div>
    <div class="tb"><input type="search" id="q" placeholder="Rechercher : début d'immatriculation, N° de parc, nom, lieu…" value="${esc(F.q)}" aria-label="Rechercher">
     ${L.filters.map(([k,l,opts])=>`<select data-f="${k}" aria-label="${esc(l)}"><option value="">${esc(l)} : tous</option>${opts.map(o=>`<option${F[k]===o?" selected":""}>${esc(o)}</option>`).join("")}</select>`).join("")}
     <span class="meta" id="meta"></span></div>
@@ -1332,7 +1825,8 @@ function vFiche(){
   const by=(col,k,f)=>S[col].filter(r=>r.veh===im).sort((a,b)=>String(b[k]||"").localeCompare(String(a[k]||"")));
   const H=(t,col,rows,cols,newLbl)=>`<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">${esc(t)} <span class="muted">(${rows.length})</span></h3>${canW(col)&&newLbl?`<button class="btn sm" data-new="${col}" data-veh="${esc(im)}">${esc(newLbl)}</button>`:""}</div><div class="tw" data-hist="${col}">${tableHTML(rows,cols,{empty:"Aucun enregistrement."})}</div></div>`;
   const hm=by("missions","dep"),hc=by("conteneurs","dchg"),hp=by("pannes","date"),hma=by("maintenances","entree"),ha=by("accidents","date"),hd=by("documents","dexp"),he=by("depenses","date"),hen=by("entretiens","dder");
-  FICHE_ROWS={missions:hm,conteneurs:hc,pannes:hp,maintenances:hma,accidents:ha,documents:hd,depenses:he,entretiens:hen};
+  const hfg=(S.garage||[]).filter(f=>f.veh===im||f.rem===im).sort((a,b)=>String(b.entree||"").localeCompare(String(a.entree||"")));
+  FICHE_ROWS={missions:hm,conteneurs:hc,pannes:hp,maintenances:hma,accidents:ha,documents:hd,depenses:he,entretiens:hen,garage:hfg};
   return`<div class="ph"><div><h1>Fiche camion</h1><p>Situation actuelle et tout l'historique du camion, saisies les plus récentes en premier.</p></div><div class="acts">${sel}${canW("vehicules")?`<button class="btn pri" data-edit-veh="${esc(v.id)}">Modifier le camion</button>`:""}</div></div>
   <div class="panel"><div class="fiche-h">${plate(im,false)}<span style="font-family:var(--f-display);font-size:22px;font-weight:700">${esc(v.camion)} · ${esc(v.type)}</span>${pill(x.statut)}${pill(x.situation)}${x.mineure?pill("Panne mineure ouverte","amb"):""}</div>
     ${x.anom.length?`<p class="anom" style="margin:10px 0 0"><b>Anomalies :</b> ${esc(x.anom.join(" · "))}</p>`:""}</div>
@@ -1347,10 +1841,11 @@ function vFiche(){
   </div>
   ${(()=>{const y=TODAY.slice(0,4),mo=TODAY.slice(0,7);const ok=hm.filter(m=>m.statut==="TERMINÉE");
     return`<div class="tiles">${tile("Voyages effectués",ok.length,"missions terminées","var(--navy)")}${tile("Voyages en "+y,ok.filter(m=>String(m.reel||m.dep||"").startsWith(y)).length,ok.filter(m=>String(m.reel||m.dep||"").startsWith(mo)).length+" ce mois-ci","#2f6fd6")}${tile("En cours / planifiés",hm.filter(m=>["EN COURS","PLANIFIÉE"].includes(m.statut)).length,"","#4f8f5f")}${tile("Pannes et interventions",hp.length+hma.length+ha.length,`${hp.length} pannes · ${hma.length} maintenances · ${ha.length} accidents`,"#d23142")}</div>`})()}
-  ${histPanel(im,hp,hma,ha)}
+  ${histPanel(im,hp,hma,ha,hfg)}
   <div class="tiles">${tile("Missions",hm.length,"","#2f6fd6")}${tile("Pannes",hp.length,"","#d23142")}${tile("Accidents",ha.length,"","#8e5bb0")}${tile("Conteneurs",hc.length,"","var(--ok)")}${tile("Carburant",fM(sum(he,d=>c.de[d.id].carb)),esc(P.seuils.devise),"#d97a00")}${tile("Dépenses de route",fM(sum(he,d=>c.de[d.id].total)),esc(P.seuils.devise),"#d97a00")}</div>
   ${H("Missions","missions",hm,[c_("N°",m=>esc(m.num)),c_("Activité",m=>esc(m.activite)),c_("Départ",m=>fD(m.dep),"d"),c_("Destination",m=>esc(m.dest)),c_("Statut",m=>pill(m.statut)),c_("Phase",m=>esc(m.phase))],"+ Mission")}
   ${H("Pannes","pannes",hp,[c_("Date",p=>fD(p.date),"d"),c_("Gravité",p=>p.type===PT_GR?pill("GRAVE","bad"):pill("MINEURE","amb")),c_("Organe",p=>esc(p.classif)),c_("Nature",p=>esc(p.nature),"w"),c_("Statut",p=>pill(p.statut)),c_("Jours immob.",p=>c.pn[p.id].jours,"n")],"+ Déclarer une panne")}
+  ${canR("garage")?H("Fiches garage (atelier)","garage",hfg,[c_("N° fiche",f=>esc(f.num)),c_("Entrée",f=>fDT(f.entree),"d"),c_("Sortie",f=>fDT(f.sortie),"d"),c_("Diagnostic",f=>esc(f.diag||f.panne||""),"w"),c_("Jours",f=>fN(fgCalc(f).jours,1),"n"),c_("Total",f=>fM(fgCalc(f).total),"n",{sum:f=>fgCalc(f).total}),c_("Statut",f=>fgPill(f))],"+ Entrée au garage (fiche)"):""}
   ${H("Maintenance","maintenances",hma,[c_("Entrée",m=>fD(m.entree),"d"),c_("Origine",m=>esc(m.origine)),c_("Type",m=>esc(m.type)),c_("Garage",m=>esc(m.garage)),c_("Coût total",m=>fM(c.ma[m.id].total),"n"),c_("Statut",m=>pill(m.statut))],"+ Entrée au garage")}
   ${H("Accidents","accidents",ha,[c_("Date",a=>fD(a.date),"d"),c_("Catégorie",a=>pill(a.cat===AC_HS?"IRRÉPARABLE / HS":"RÉPARABLE",a.cat===AC_HS?"hs":"acc")),c_("Lieu",a=>esc(a.lieu)),c_("Description",a=>esc(a.desc),"w"),c_("Coût",a=>fM(a.cout),"n"),c_("Dossier",a=>pill(a.statut))],"+ Accident")}
   ${H("Conteneurs","conteneurs",hc,[c_("N°",k=>esc(k.num)),c_("Type",k=>esc(k.tcont)),c_("Chargé / vide",k=>esc(k.chv)),c_("Situation",k=>pill(k.sit)),c_("Chargement",k=>fDT(k.dchg),"d"),c_("Débarquement",k=>fDT(k.ddeb),"d")],"+ Conteneur")}
@@ -1360,11 +1855,12 @@ function vFiche(){
   ${H("Carburant & dépenses","depenses",he,[c_("Date",d=>fD(d.date),"d"),c_("Mission",d=>esc(d.mission)),c_("Carburant (L)",d=>fN(d.qte),"n"),c_("Montant carburant",d=>fM(c.de[d.id].carb),"n"),c_("Total",d=>fM(c.de[d.id].total),"n",{sum:d=>c.de[d.id].total})],"+ Dépense")}`;
 }
 let FICHE_ROWS={};
-function histPanel(im,hp,hma,ha){
+function histPanel(im,hp,hma,ha,hfg){
   const da=S.achats.filter(a=>a.veh===im&&daSt(a)!=="REJETÉE");
   const ev=[...hp.map(p=>({d:p.date,t:"Panne",tone:p.type===PT_GR?"bad":"amb",det:[p.type===PT_GR?"GRAVE":"mineure",p.classif,p.nature,p.diag].filter(Boolean).join(" · "),cat:catPanne(p),gar:p.garage,st:p.statut,fin:p.dreel,j:C.pn[p.id].jours,cout:num(p.cout)})),
     ...hma.map(m=>({d:m.entree,t:"Maintenance",tone:"info",det:[m.origine,m.type,m.travaux].filter(Boolean).join(" · "),cat:"",gar:m.garage,st:m.statut,fin:m.sreel,j:C.ma[m.id].duree,cout:C.ma[m.id].total})),
     ...ha.map(a=>({d:a.date,t:"Accident",tone:"acc",det:[a.desc,a.domm].filter(Boolean).join(" · "),cat:"",gar:a.garage,st:a.statut,fin:a.reel,j:C.ac[a.id].jours,cout:num(a.cout)||num(a.estim)})),
+    ...(hfg||[]).map(f=>{const x=fgCalc(f);return{d:String(f.entree||"").slice(0,10),t:"Fiche garage",tone:"info",det:[f.num,f.tpanne,f.diag||f.panne].filter(Boolean).join(" · "),cat:fgActive(f).map(k=>FG_DEPS[k].l).join(", "),gar:f.garage,st:fgClosed(f)?"CLÔTURÉE":FG_STEPS[x.etape-1],fin:String(f.sortie||"").slice(0,10),j:x.jours!==""?Math.round(x.jours*10)/10:"",cout:x.total}}),
     ...da.map(a=>({d:a.date,t:"Demande d'achat",tone:"",det:`${a.num} · ${daMain(a).main}${payOf(a)?" · payée":""}`,cat:natureDA(a),gar:a.fournisseur,st:DA_ST[daSt(a)],fin:"",j:"",cout:num(a.montant)}))]
     .sort((a,b)=>String(b.d||"").localeCompare(String(a.d||"")));
   return`<div class="panel"><h3 style="margin:0 0 8px">Historique des pannes et interventions <span class="muted">(${ev.length})</span></h3><div class="tw">${tableHTML(ev,[c_("Date",e=>fD(e.d),"d"),c_("Type",e=>pill(e.t,e.tone)),c_("Détail",e=>esc(e.det),"w"),c_("Nature",e=>esc(e.cat)),c_("Garage / fournisseur",e=>esc(e.gar)),c_("Statut",e=>esc(e.st)),c_("Fin",e=>fD(e.fin),"d"),c_("Jours",e=>e.j,"n"),c_("Coût",e=>fM(e.cout),"n",{sum:e=>e.cout})],{empty:"Aucune panne ni intervention enregistrée pour ce camion."})}</div></div>`;
@@ -1422,7 +1918,8 @@ function opts(src){
   if(src==="@refsDA")return daRefs();
   if(src==="@entretiens")return P.entretiens.map(e=>e.type);
   if(src==="@lieux"){const g=new Set([...(P.listes.localisations||[]),...(P.listes.garages||[])]);S.vehicules.forEach(v=>{if(v.loc)g.add(v.loc)});S.missions.forEach(m=>{[m.client,m.charg,m.dest].forEach(x=>{if(x)g.add(x)})});return[...g].map(x=>String(x).trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a.localeCompare(b,"fr"))}
-  if(src==="garages"){const g=new Set(P.listes.garages||[]);["pannes","maintenances","accidents"].forEach(c=>S[c].forEach(r=>{if(r.garage)g.add(r.garage)}));return[...g].sort((a,b)=>a.localeCompare(b,"fr"))}
+  if(src==="mecaniciens"||src==="chefsAtelier"){const g=new Set(P.listes[src]||[]);if(src==="mecaniciens")(S.garage||[]).forEach(f=>{if(f.meca)g.add(f.meca);FG_DK.forEach(k=>{const t=fgGet(f,`dm.${k}.tech`);if(t)g.add(t)})});return[...g].sort((a,b)=>a.localeCompare(b,"fr"))}
+  if(src==="garages"){const g=new Set(P.listes.garages||[]);["pannes","maintenances","accidents","garage"].forEach(c=>(S[c]||[]).forEach(r=>{if(r.garage)g.add(r.garage)}));return[...g].sort((a,b)=>a.localeCompare(b,"fr"))}
   return P.listes[src]||[];
 }
 function nextMission(){const y=new Date().getFullYear();let mx=0;S.missions.forEach(m=>{const r=/^M-(\d{4})-(\d+)$/.exec(m.num||"");if(r&&+r[1]===y)mx=Math.max(mx,+r[2])});return`M-${y}-${String(mx+1).padStart(3,"0")}`}
@@ -1475,6 +1972,24 @@ const RESTORE={
   accidents:{label:"✓ Remis en service",open:r=>r.cat===AC_R&&!r.reel,set:{reel:"today"},force:[]},
 };
 function closeForm(){$("#modal").innerHTML="";FORM=null}
+// Sortie du garage : si le camion n'a plus rien d'ouvert mais sa localisation indique encore un garage, demander où il se trouve maintenant
+function askNewLoc(immat){
+  if(!canW("vehicules")||FORM)return;const v=S.vehicules.find(x=>x.immat===immat);if(!v||!/garage/i.test(v.loc||""))return;
+  const im=v.immat;const open=S.pannes.some(p=>p.veh===im&&p.type===PT_GR&&p.statut!=="RÉPARÉE")||S.maintenances.some(m=>m.veh===im&&m.statut==="EN COURS")||S.accidents.some(a=>a.veh===im&&(a.cat===AC_HS||(a.cat===AC_R&&!a.reel)))||(S.garage||[]).some(f=>f.veh===im&&fgOpenRec(f));
+  if(open)return;
+  const lieux=opts("@lieux").filter(x=>!/garage/i.test(x));
+  $("#modal").innerHTML=`<div class="ov" id="ov"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="mt" style="max-width:480px">
+    <header><h2 id="mt">Camion sorti du garage</h2><button class="btn sm" data-close aria-label="Fermer">✕</button></header>
+    <form class="bd" id="locF" novalidate><p style="margin-top:0">${plate(im)} n'a plus de panne, de maintenance ni de fiche garage en cours, mais sa localisation est encore <b>${esc(v.loc)}</b>. Où se trouve-t-il maintenant ?</p>
+      <div class="fg"><div class="f full"><label for="nl_loc">Nouvelle localisation <i>*</i></label><input id="nl_loc" name="loc" list="dl_nl" autocomplete="off" placeholder="Parc, client, port…" required><datalist id="dl_nl">${lieux.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><span class="em" id="nl_em" hidden>Indiquez la localisation.</span></div></div></form>
+    <footer><div></div><div style="display:flex;gap:8px"><button class="btn" type="button" data-close>Plus tard</button><button class="btn pri" type="submit" form="locF" id="nlB">Enregistrer la position</button></div></footer></div></div>`;
+  const f=$("#locF"),i=$("#nl_loc");setTimeout(()=>i.focus(),30);
+  $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.closest("[data-close]"))closeForm()});
+  f.addEventListener("submit",async e=>{e.preventDefault();const loc=i.value.trim();if(!loc){$("#nl_em").hidden=false;i.focus();return}
+    const b=$("#nlB");b.disabled=true;const cur=S.vehicules.find(x=>x.id===v.id)||v;const{id,...rest}=cur;
+    try{await putDoc("vehicules",id,{...rest,loc,maj:TODAY});if(isAdmin()&&!(P.listes.localisations||[]).includes(loc)){const np=structuredClone(P);np.listes.localisations=[...(np.listes.localisations||[]),loc];await saveParams(np)}closeForm();toast("Position enregistrée : le camion est disponible")}
+    catch(err){b.disabled=false;toast("Enregistrement impossible, réessayez.")}});
+}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&FORM)closeForm()});
 function autoFill(col,t){
   const set=(k,v)=>{const el=$("#f_"+k);if(el&&!el.value)el.value=v};
@@ -1525,6 +2040,8 @@ async function submitForm(extra,opt={}){
   if(col==="achats"&&["Panne","Maintenance"].includes(data.objet)&&!data.veh)bad("veh","Choisissez le camion concerné.");
   if(col==="achats"&&["Panne","Maintenance"].includes(data.objet)&&!data.nature&&frm.elements.nature&&!frm.elements.nature.disabled)bad("nature","Choisissez la nature : Mécanique, Tôlerie, Soudure ou Électricité.");
   if(col==="documents"&&String(data.perm||"").startsWith("Permanente"))delete data.dexp;
+  if(col==="pannes"&&data.dreel&&data.statut!=="RÉPARÉE"&&data.statut!=="PANNE SANS SOLUTION")data.statut="RÉPARÉE"; // date réelle de réparation saisie : panne réparée
+  if(col==="maintenances"&&data.sreel&&data.statut!=="TERMINÉE")data.statut="TERMINÉE"; // date réelle de sortie saisie : maintenance terminée
   if(col==="paiements"){data.das=FORM.das||[];if(!data.das.length)bad("das","Cochez au moins une demande d'achat réglée par ce paiement.")}
   E.fields.forEach(f=>{if(!f.k)return;const v=data[f.k];
     if(f.req&&!has(v))bad(f.k,"Champ obligatoire.");
@@ -1544,7 +2061,9 @@ async function submitForm(extra,opt={}){
     // saisie unique : un kilométrage de dépense plus élevé met à jour la fiche du camion
     if(col==="depenses"&&has(data.km)&&canW("vehicules")){const v=C.vByImmat[data.veh]||S.vehicules.find(x=>x.immat===data.veh);
       if(v&&num(data.km)>num(v.km)){const{id:vid,...rest}=v;await putDoc("vehicules",vid,{...rest,km:num(data.km),maj:data.date||TODAY})}}
-    closeForm();toast(isNew?"Enregistré":"Modifications enregistrées");return true;
+    closeForm();toast(isNew?"Enregistré":"Modifications enregistrées");
+    if(["pannes","maintenances","accidents"].includes(col)&&data.veh)setTimeout(()=>askNewLoc(data.veh),300);
+    return true;
   }catch(err){b.disabled=false;b.textContent="Enregistrer";
     const msg=err&&err.code==="invalid_argument"?"Vous n'avez pas le droit de modifier ces données.":err&&err.code==="quota_exceeded"?"La base est pleine : supprimez d'anciennes lignes.":"Enregistrement impossible, réessayez.";
     toast(msg);return false}
@@ -1631,6 +2150,8 @@ async function doExport(){
   const LDA=S.achats.flatMap(r=>daLignes(r).map((l,i)=>({"N° DA":r.num,"Date":fD(r.date),"Camion":r.veh||"","Fournisseur":r.fournisseur||"","Ligne":i+1,"Désignation":l.des||"","Quantité":l.qte??"","Prix unitaire":l.pu??"","Montant":l.montant??"","Statut":DA_ST[daSt(r)]})));
   if(LDA.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LDA),"LIGNES DA");
   if((S.paiements||[]).length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.paiements.map(p=>({"Date":fD(p.date),"Mode":p.mode||"Chèque","N° chèque / réf.":p.num,"Banque":p.banque||"","Bénéficiaire":p.benef||"","DA réglées":(p.das||[]).join(", "),"Montant payé":p.montant??"","Total des DA":payTot(p),"Copies jointes":(p.scans||[]).length,"Observations":p.obs||""}))),"PAIEMENTS");
+  if((S.garage||[]).length){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.garage.map(f=>{const x=fgCalc(f);return{"N° fiche":f.num,"Tracteur":f.veh||"","Remorque":f.rem||"","Marque / modèle":f.marque||"","Entrée":fDT(f.entree),"Sortie prévue":fD(f.sprev),"Sortie réelle":fDT(f.sortie),"Jours d'immobilisation":x.jours===""?"":Math.round(x.jours*10)/10,"Priorité":f.prio||"","Type de panne":f.tpanne||"","Départements":fgActive(f).map(k=>FG_DEPS[k].l).join(", "),"Garage":f.garage||"","Mécanicien":f.meca||"","Chauffeur":f.chauffeur||"","Panne signalée":f.panne||"","Diagnostic":f.diag||"","Points AR":x.ar.length,"Points de sécurité AR":x.secAR.length,"Total pièces":x.pieces,"Main-d'œuvre":x.mo,"Transport":num(f.transp),"Divers":num(f.divers),"TOTAL GÉNÉRAL":x.total,"Décision de sortie":f.decision||"","Réserves":f.reserves||"","Statut":fgClosed(f)?"CLÔTURÉE":"Étape "+x.etape+" – "+FG_STEPS[x.etape-1]}})),"FICHES GARAGE");
+    const LP=S.garage.flatMap(f=>(f.pieces||[]).map((l,i)=>({"N° fiche":f.num,"Tracteur":f.veh||"","Ligne":i+1,"Département":l.dep||"","Pièce / fourniture":l.des||"","Quantité":l.qte??"","Prix unitaire":l.pu??"","Total ligne":fgLigne(l),"Fournisseur / N° bon":l.four||"","État":l.etat||""})));if(LP.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LP),"PIÈCES GARAGE")}
   const al=C.alerts.flatMap(a=>a.rows.map(r=>({"Niveau":a.u?"URGENT":"À TRAITER","Rubrique":a.lab,"Camion / chauffeur":r.veh||r.immat||r.nom||"","Détail":r.doc||r.num||r.type||r.classif||""})));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(al),"ALERTES");
   const out=XLSX.write(wb,{type:"array",bookType:"xlsx"});
@@ -1717,6 +2238,8 @@ function immoEvents(){
     ev.push({veh:m.veh,kind:"Maintenance",det:[m.type,m.travaux].filter(Boolean).join(" – "),garage:m.garage,a,b,open:m.statut==="EN COURS",cout:C.ma[m.id].total,st:m.statut})});
   S.accidents.forEach(x=>{if(!x.veh||!dnum(x.date)||(x.cat!==AC_R&&x.cat!==AC_HS))return;const a=dnum(x.date);const b=x.cat===AC_R&&x.reel?dnum(x.reel):T;
     ev.push({veh:x.veh,kind:x.cat===AC_HS?"Accident (HS)":"Accident",det:x.desc||"",garage:x.garage,a,b,open:C.ac[x.id].open,cout:num(x.cout)||num(x.estim),st:x.statut||""})});
+  (S.garage||[]).forEach(f=>{if(!f.veh||dtnum(f.entree)==null)return;const a=dnum(f.entree);const b=f.sortie?dnum(f.sortie):fgClosed(f)?a:T;
+    ev.push({veh:f.veh,kind:"Fiche garage",det:[f.num,f.diag||f.panne].filter(Boolean).join(" – "),garage:f.garage,a,b,open:fgOpenRec(f),cout:fgCalc(f).total,st:fgClosed(f)?"CLÔTURÉE":"EN COURS"})});
   return ev.filter(e=>rpSel(e.veh));
 }
 function overlap(a,b,pr){return Math.max(0,Math.min(b,pr.b+1,T)-Math.max(a,pr.a))}
@@ -1735,7 +2258,7 @@ function rpImmob(){
   const t1=rpSec("Jours d'immobilisation par camion",per,[c_("Immatriculation",x=>plate(x.v.immat)),c_("N°",x=>esc(x.v.camion)),c_("Immobilisations",x=>x.n,"n",nb(x=>x.n)),
     c_("Jours immobilisé",x=>x.j,"n",nb(x=>x.j)),...(span?[c_("Taux d'immobilisation",x=>span?Math.round(x.j/span*100)+" %":"","n")]:[]),c_("Coût associé",x=>fM(x.c),"n",{sum:x=>x.c})],
     {sheet:"Jours par camion",note:span?`Taux = jours immobilisé ÷ ${span} jour(s) écoulé(s) de la période. Les immobilisations qui se chevauchent ne sont comptées qu'une fois.`:"Les immobilisations qui se chevauchent ne sont comptées qu'une fois."});
-  const t2=rpSec("Détail des immobilisations",inp,[c_("Camion",e=>plate(e.veh)),c_("Type",e=>pill(e.kind,e.kind.startsWith("Accident")?"acc":e.kind==="Maintenance"?"info":"bad")),c_("Détail",e=>esc(e.det),"w"),
+  const t2=rpSec("Détail des immobilisations",inp,[c_("Camion",e=>plate(e.veh)),c_("Type",e=>pill(e.kind,e.kind.startsWith("Accident")?"acc":e.kind==="Maintenance"||e.kind==="Fiche garage"?"info":"bad")),c_("Détail",e=>esc(e.det),"w"),
     c_("Garage",e=>esc(e.garage)),c_("Début",e=>fD(isoOf(e.a)),"d"),c_("Fin",e=>e.open?'<span class="muted">en cours</span>':fD(isoOf(e.b)),"d"),c_(pr.all?"Jours":"Jours sur la période",e=>e.j,"n",nb(e=>e.j)),c_("Coût",e=>fM(e.cout),"n",{sum:e=>e.cout})],{sheet:"Détail"});
   return head+t0+t1+t2;
 }
@@ -1746,15 +2269,15 @@ function rpCouts(){
   const rows=V.map(v=>{const im=v.immat;const de=S.depenses.filter(d=>d.veh===im&&inP(d.date));const ma=S.maintenances.filter(m=>m.veh===im&&inP(m.sreel||m.entree));
     const ac=S.accidents.filter(a=>a.veh===im&&inP(a.date));const pn=S.pannes.filter(p=>p.veh===im&&inP(p.date));
     const x={v,L:sum(de,d=>d.qte),carb:sum(de,d=>C.de[d.id].carb),peage:sum(de,d=>d.peage),frais:sum(de,d=>d.frais),repar:sum(de,d=>d.repar),autres:sum(de,d=>d.autres),
-      maint:sum(ma,m=>C.ma[m.id].total),acc:sum(ac,a=>a.cout),pest:sum(pn.filter(p=>p.statut!=="RÉPARÉE"||!p.cout),p=>p.cout),nmis:S.missions.filter(m=>m.veh===im&&m.statut!=="ANNULÉE"&&inP(m.dep)).length};
-    x.tot=x.carb+x.peage+x.frais+x.repar+x.autres+x.maint+x.acc;return x});
+      maint:sum(ma,m=>C.ma[m.id].total),fg:sum((S.garage||[]).filter(f=>f.veh===im&&inP(String(f.sortie||f.entree||"").slice(0,10))),f=>fgCalc(f).total),acc:sum(ac,a=>a.cout),pest:sum(pn.filter(p=>p.statut!=="RÉPARÉE"||!p.cout),p=>p.cout),nmis:S.missions.filter(m=>m.veh===im&&m.statut!=="ANNULÉE"&&inP(m.dep)).length};
+    x.tot=x.carb+x.peage+x.frais+x.repar+x.autres+x.maint+x.fg+x.acc;return x});
   const used=rows.filter(x=>x.tot||x.pest).sort((a,b)=>b.tot-a.tot);const tot=sum(used,x=>x.tot);
-  const head=`<div class="tiles">${tile("Coût total",fM(tot),esc(P.seuils.devise||""),"var(--navy)")}${tile("Carburant",fM(sum(used,x=>x.carb)),fN(sum(used,x=>x.L))+" L","#d97a00")}${tile("Route",fM(sum(used,x=>x.peage+x.frais+x.repar+x.autres)),"péages, frais, réparations","#2f6fd6")}${tile("Maintenance",fM(sum(used,x=>x.maint)),"","#8e5bb0")}${tile("Accidents",fM(sum(used,x=>x.acc)),"","var(--bad)")}</div>`;
+  const head=`<div class="tiles">${tile("Coût total",fM(tot),esc(P.seuils.devise||""),"var(--navy)")}${tile("Carburant",fM(sum(used,x=>x.carb)),fN(sum(used,x=>x.L))+" L","#d97a00")}${tile("Route",fM(sum(used,x=>x.peage+x.frais+x.repar+x.autres)),"péages, frais, réparations","#2f6fd6")}${tile("Maintenance",fM(sum(used,x=>x.maint)),"","#8e5bb0")}${tile("Fiches garage",fM(sum(used,x=>x.fg)),"pièces + main-d'œuvre","#4f8f5f")}${tile("Accidents",fM(sum(used,x=>x.acc)),"","var(--bad)")}</div>`;
   const t=rpSec("Coûts par camion",used,[c_("Immatriculation",x=>plate(x.v.immat)),c_("N°",x=>esc(x.v.camion)),c_("Missions",x=>x.nmis||"","n",nb(x=>x.nmis)),c_("Carburant (L)",x=>fN(x.L),"n",nb(x=>x.L)),
     c_("Carburant",x=>fM(x.carb),"n",{sum:x=>x.carb}),c_("Péage",x=>fM(x.peage),"n",{sum:x=>x.peage}),c_("Frais de route",x=>fM(x.frais),"n",{sum:x=>x.frais}),c_("Réparations en route",x=>fM(x.repar),"n",{sum:x=>x.repar}),
-    c_("Autres",x=>fM(x.autres),"n",{sum:x=>x.autres}),c_("Maintenance",x=>fM(x.maint),"n",{sum:x=>x.maint}),c_("Accidents",x=>fM(x.acc),"n",{sum:x=>x.acc}),
+    c_("Autres",x=>fM(x.autres),"n",{sum:x=>x.autres}),c_("Maintenance",x=>fM(x.maint),"n",{sum:x=>x.maint}),c_("Fiches garage",x=>fM(x.fg),"n",{sum:x=>x.fg}),c_("Accidents",x=>fM(x.acc),"n",{sum:x=>x.acc}),
     c_("Total",x=>`<b>${fM(x.tot)}</b>`,"n",{sum:x=>x.tot}),c_("Part",x=>tot?Math.round(x.tot/tot*100)+" %":"","n"),c_("Pannes à réparer (estimatif)",x=>fM(x.pest),"n",{sum:x=>x.pest})],
-    {sheet:"Coûts par camion",note:`Montants en ${esc(P.seuils.devise||"")}. Maintenance datée par la sortie du garage (ou l'entrée si le camion y est encore). Le coût estimatif des pannes non réparées est indiqué à part et n'entre pas dans le total. ${V.length-used.length} camion(s) sans dépense sur la période.`,empty:"Aucune dépense enregistrée sur cette période."});
+    {sheet:"Coûts par camion",note:`Montants en ${esc(P.seuils.devise||"")}. Maintenance et fiches garage datées par la sortie du garage (ou l'entrée si le camion y est encore). Le coût estimatif des pannes non réparées est indiqué à part et n'entre pas dans le total. ${V.length-used.length} camion(s) sans dépense sur la période.`,empty:"Aucune dépense enregistrée sur cette période."});
   return head+t;
 }
 /* --- 1. Voyages -------------------------------------------------------- */
@@ -2337,17 +2860,17 @@ async function daAct(a,btn){
    ÉVÉNEMENTS
    ====================================================================== */
 function bindView(){
-  const v=$("#view");
+  const v=$("#view");v.oninput=null;v.onchange=null;
   v.onclick=e=>{
-    const nb=e.target.closest("[data-new]");if(nb){const col=nb.dataset.new;openForm(col,null,nb.dataset.veh?{veh:nb.dataset.veh}:null);return}
+    const nb=e.target.closest("[data-new]");if(nb){const col=nb.dataset.new;if(col==="garage"){fgGo(null,nb.dataset.veh?{veh:nb.dataset.veh}:null);return}openForm(col,null,nb.dataset.veh?{veh:nb.dataset.veh}:null);return}
     const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
     const ev=e.target.closest("[data-edit-veh]");if(ev){openForm("vehicules",S.vehicules.find(x=>x.id===ev.dataset.editVeh));return}
     const tr=e.target.closest("tbody tr[data-i]");if(!tr)return;const i=+tr.dataset.i;
     const al=tr.closest("[data-al]"), hi=tr.closest("[data-hist]");
     if(al){const a=C.alerts[+al.dataset.al];const r=a.rows[i];
       if(r._missing){openForm("documents",null,{veh:r.veh,doc:r.doc});return}
-      if(a.col==="vehicules"){FICHE=r.immat;go("fiche");return}openForm(a.col,r);return}
-    if(hi){openForm(hi.dataset.hist,FICHE_ROWS[hi.dataset.hist][i]);return}
+      if(a.col==="vehicules"){FICHE=r.immat;go("fiche");return}if(a.col==="garage"){fgGo(r.id);return}openForm(a.col,r);return}
+    if(hi){if(hi.dataset.hist==="garage"){fgGo(FICHE_ROWS.garage[i].id);return}openForm(hi.dataset.hist,FICHE_ROWS[hi.dataset.hist][i]);return}
     if(tr.closest("#tbl")){const L=LIST_R[R];const r=CUR_ROWS[i];if(L.click)L.click(r);else openForm(L.col,r);return}
     if(R==="tableau"){const imm=tr.querySelector(".plate");if(imm){FICHE=imm.textContent;go("fiche")}}
   };
@@ -2366,6 +2889,8 @@ function bindView(){
   const fq=$("#ficheQ");if(fq){const goV=ex=>{const r=vehResolve(fq.value,ex);if(r){FICHE=r;schedule(true)}};fq.oninput=()=>goV(true);fq.onchange=()=>goV(false);fq.onkeydown=e=>{if(e.key==="Enter")goV(false)}}
   if(R==="parametres")renderParamsDraft();
   if(R==="rapports")bindRapports();
+  if(R==="fg")fgBind();
+  if(R==="garagehist")fghBind();
 }
 // Paramètres : écouteurs installés une seule fois
 $("#view").addEventListener("input",e=>{if(R!=="parametres"||!DRAFT)return;const t=e.target;

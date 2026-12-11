@@ -465,6 +465,8 @@ body.authmode .side{display:none} body.authmode .app{grid-template-columns:minma
 .fp-rec th{width:auto}.fp-rec .r{text-align:right;white-space:nowrap}.fp-tot th,.fp-tot td{background:#1f3864!important;color:#fff;font-weight:800;font-size:11px}
 .fp-f{margin-top:auto;font-size:8.5px;color:#666;text-align:center;border-top:1px solid #c9d1db;padding-top:2px}
 .fp-empty{display:block;min-height:18px}
+.fgsigs.fgsigs3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.fgsigs.fgsigs3{grid-template-columns:1fr}}
+.fp-sigs.fp-sigs3{grid-template-columns:repeat(3,1fr)}.fp-sigs3 .fp-sig{min-height:78px}
 
 </style>
 </head>
@@ -1235,6 +1237,7 @@ const FG_SEC=new Set(["M1","M2","M3","M4","M5","M6","M7","M19","M20","M25","M26"
 // Soudure sur châssis, sellette ou pivot : validation du chef d'atelier obligatoire
 const FG_CHEF=["S1","S3","S9","S10"];
 const FG_SORTIE=["Essai sur route fait (freinage, direction, boîte)","Aucune fuite après essai","Feux tracteur + remorque fonctionnels","Pneus gonflés, écrous serrés","Anciennes pièces remises au responsable"];
+const FG_DSIGS=[["dchef","Chef de garage / atelier"],["dchauf","Chauffeur du camion"],["dagent","Agent en charge du suivi de l'entretien ou de la réparation"]];
 const FG_SIGS=[["meca","Mécanicien / Réparateur"],["chef","Chef d'atelier"],["chauf","Chauffeur (réception du véhicule)"],["rl","Responsable logistique (clôture du dossier)"]];
 const FG_CLOS="CLÔTURÉE";
 
@@ -1260,10 +1263,10 @@ function fgCalc(r){
 }
 function fgStepErr(r,step){
   const e=[];const x=fgCalc(r);
-  if(step===1){if(!r.veh||!C.vByImmat[r.veh])e.push("Immatriculation du tracteur (choisir un camion du parc)");if(!has(r.kmin))e.push("Kilométrage d'entrée");
+  if(step===1){if(!r.veh||!C.vByImmat[r.veh])e.push("Immatriculation du tracteur (choisir un camion du parc)");
     if(!r.chauffeur)e.push("Nom du chauffeur");if(!r.garage)e.push("Garage / atelier");if(!r.meca)e.push("Mécanicien responsable");if(!r.entree)e.push("Date et heure d'entrée");if(!r.prio)e.push("Priorité");
     if(!String(r.panne||"").trim())e.push("Panne signalée par le chauffeur")}
-  if(step===2){if(!String(r.diag||"").trim())e.push("Diagnostic du mécanicien");if(!r.tpanne)e.push("Type de panne");if(!x.act.length)e.push("Au moins un département concerné")}
+  if(step===2){if(!String(r.diag||"").trim())e.push("Diagnostic du mécanicien");if(!r.tpanne)e.push("Type de panne");if(!x.act.length)e.push("Au moins un département concerné");FG_DSIGS.forEach(([k,l])=>{if(!(r.sig&&r.sig[k]))e.push("Signature du diagnostic : "+l)})}
   if(step===3){x.act.forEach(k=>{const d=x.dep[k],L=FG_DEPS[k].l;if(d.done<d.tot)e.push(`${L} : ${d.tot-d.done} point(s) sans état (OK, AR ou F)`);if(d.miss)e.push(`${L} : ${d.miss} point(s) « AR » sans observation`);if(!fgGet(r,`dm.${k}.tech`))e.push(`${L} : nom du technicien`)});
     if(r.deps&&r.deps.S&&!r.batt)e.push("Soudure : confirmer que les batteries ont été débranchées avant de souder");
     if(x.chefNeed&&!(r.sig&&r.sig.soudchef))e.push("Soudure sur châssis, sellette ou pivot : validation du chef d'atelier")}
@@ -1321,7 +1324,7 @@ function fgAuto(){if(!FGID||fgRO())return;clearTimeout(FGSAVE_T);FGSAVE_T=setTim
 function vFG(){
   if(!FGD)return`<div class="ph"><div><h1>Fiche générale garage</h1><p>Aucune fiche ouverte.</p></div><div class="acts"><a class="btn" href="#garage">← Liste des fiches</a></div></div>`;
   const r=FGD,x=fgCalc(r),ro=fgRO();
-  const tabs=[["id","1. Identification & diagnostic",""],...x.act.map(k=>["d"+k,FG_DEPS[k].l,k]),["pieces","Pièces & coûts",""],["sortie","Essai, sortie & validation",""]];
+  const tabs=[["id","1. Identification, diagnostic & orientation",""],...x.act.map(k=>["d"+k,FG_DEPS[k].l,k]),["pieces","Pièces & coûts",""],["sortie","Essai, sortie & validation",""]];
   const tabOk=t=>t==="id"||(t.startsWith("d")?x.etape>=3:t==="pieces"?x.etape>=4:x.etape>=5);
   if(!tabs.some(t=>t[0]===FGTAB)||!tabOk(FGTAB))FGTAB="id";
   const ind=t=>{if(t[2]){const d=x.dep[t[2]];const sa=x.secAR.some(p=>p[0]===t[2]);return`<span class="fgti ${sa?"bad":d.ok?"ok":d.ar?"bad":""}">${d.ok?"✓ ":""}${d.done}/${d.tot}${d.ar?` · ${d.ar} AR`:""}${x.secAR.some(p=>p[0]===t[2])?" ⚠":""}</span>`}
@@ -1350,7 +1353,7 @@ function fgTabId(r,x,ro){
     ${fgIn("veh","Immatriculation tracteur",{req:1,list:vehL,veh:1,hint:`<span id="fgVehInfo">${esc(vehInfo(r.veh))}</span>`})}
     ${fgIn("rem","Immatriculation remorque",{list:remL})}
     ${fgIn("marque","Marque / modèle",{list:["Renault Magnum","Renault Premium","Renault Kerax","Mercedes Actros","Volvo FH","MAN TGS","DAF XF","Iveco Stralis"]})}
-    ${fgIn("kmin","Kilométrage entrée (km)",{t:"num",req:1})}
+    ${fgIn("kmin","Kilométrage entrée (km)",{t:"num",hint:"Facultatif."})}
     ${fgIn("chauffeur","Chauffeur (nom)",{req:1,list:opts("@chauffeurs")})}
     ${fgIn("tel","Téléphone chauffeur")}
     ${fgIn("apprenti","Apprenti (nom)")}
@@ -1369,7 +1372,10 @@ function fgTabId(r,x,ro){
     <div class="f full"><label>Type de panne <i>*</i></label><div class="fgradio">${FG_TYPES.map(([t,h])=>`<label class="fgrb${r.tpanne===t?" on":""}${t==="Sécurité"?" sec":""}"><input type="radio" name="tpanne" data-p="tpanne" value="${t}" ${r.tpanne===t?"checked":""} ${ro?"disabled":""}><b>${t}</b><small>${esc(h)}</small></label>`).join("")}</div>
       ${r.tpanne==="Mineure"&&x.jours!==""&&x.jours>2?`<span class="hint anom">Immobilisation déjà supérieure à 48 h : revoir le type de panne ?</span>`:""}${r.tpanne==="Sécurité"?`<span class="hint anom"><b>Interdit de rouler</b> tant que les points de sécurité ne sont pas réparés.</span>`:""}</div>
     <div class="f full"><label>Départements concernés <i>*</i> <span class="muted" style="font-weight:400">(chaque « Oui » ouvre l'onglet du département)</span></label><div class="fgdeps">${FG_DK.map((k,i)=>`<label class="fgsw"><input type="checkbox" data-dep="${k}" ${r.deps&&r.deps[k]?"checked":""} ${ro?"disabled":""}><span class="fgswt" aria-hidden="true"></span><b>${i+1}. ${FG_DEPS[k].l}</b><small>${r.deps&&r.deps[k]?"Oui":"Non"}</small></label>`).join("")}</div></div>
-  </div>${fgNext(2,"Valider le diagnostic et l'orientation")}`}</div>`;
+  </div>
+  <div class="f full" style="margin-top:12px"><label>Signatures / validations du diagnostic et de l'orientation <i>*</i> <span class="muted" style="font-weight:400">(nom + date/heure + signature électronique)</span></label>
+   <div class="fgsigs fgsigs3">${FG_DSIGS.map(([k,l],i)=>`<div class="fgsigc${fgSig(r,k)?" ok":""}"><div class="fgsigt">${i+1}. ${esc(l)}</div>${fgSigBtn(k,l,ro||(x.etape>2&&fgSig(r,k)))}</div>`).join("")}</div></div>
+  ${fgNext(2,"Valider le diagnostic et l'orientation")}`}</div>`;
 }
 function fgTabDep(r,x,ro,k){
   const D=FG_DEPS[k];const d=x.dep[k];let g0="";
@@ -1420,7 +1426,7 @@ function fgTabSortie(r,x,ro){
       <td><input class="fgobs${c.v==="Non"&&!String(c.o||"").trim()?" need":""}" data-p="sc.${n}.o" value="${esc(c.o||"")}" placeholder="Observations" aria-label="Observation ${n}" ${ro?"disabled":""}></td></tr>`}).join("");
   return`${x.secAR.length?`<div class="fgalert crit" role="alert"><b>⛔ Sortie bloquée — point(s) de sécurité « AR » :</b><ul>${x.secAR.map(p=>`<li>${esc(fgPtLabel(p))}</li>`).join("")}</ul></div>`:""}
   <div class="panel"><h3>Check-list de sortie</h3><div class="tw"><table class="fgsc"><thead><tr><th class="n">N°</th><th>Vérification</th><th>Oui / Non</th><th>Observations</th></tr></thead><tbody>${rows}</tbody></table></div>
-   <div class="fg" style="margin-top:12px">${fgIn("kmout","Kilométrage à la sortie (km)",{t:"num",req:1,err:has(r.kmout)&&has(r.kmin)&&num(r.kmout)<num(r.kmin),hint:has(r.kmin)?`Doit être ≥ ${fN(r.kmin)} km (entrée).`:""})}
+   <div class="fg" style="margin-top:12px">${fgIn("kmout","Kilométrage à la sortie (km)",{t:"num",req:1,err:has(r.kmout)&&has(r.kmin)&&num(r.kmout)<num(r.kmin),hint:has(r.kmin)?`Doit être ≥ ${fN(r.kmin)} km (entrée).`:"Kilométrage d'entrée non renseigné : saisie libre."})}
     <div class="f"><label for="fg_decision">Décision de sortie <i>*</i></label><select id="fg_decision" data-p="decision" ${ro?"disabled":""}><option value=""></option>${FG_DEC.map(d=>{const w=fgDecWhy(r,d);return`<option${d===r.decision?" selected":""} ${w&&d!==r.decision?"disabled":""}>${esc(d)}${w?" — bloqué":""}</option>`}).join("")}</select>${r.decision&&fgDecWhy(r,r.decision)?`<span class="hint anom">${esc(fgDecWhy(r,r.decision))}</span>`:""}</div>
     ${fgIn("reserves","Réserves / travaux restants",{t:"area",full:1,req:r.decision==="Apte avec réserve",err:r.decision==="Apte avec réserve"&&!String(r.reserves||"").trim()})}</div></div>
   <div class="panel"><h3>Circuit de signatures horodatées</h3>
@@ -1435,8 +1441,8 @@ function fgSigBtn(k,l,ro,lock,isRL){const s=fgSig(FGD,k);
 
 /* --- signature (nom + date/heure + tracé facultatif) ------------------ */
 function fgSignDlg(k,l,then){
-  const def=k==="meca"?FGD.meca:k==="chauf"?FGD.chauffeur:k==="rl"?(ME&&ME.nom)||"":k.startsWith("visa")?fgGet(FGD,`dm.${k.slice(4)}.tech`)||"":"";
-  const lst=k==="chef"||k==="soudchef"?opts("chefsAtelier"):k==="chauf"?opts("@chauffeurs"):opts("mecaniciens");
+  const def=k==="meca"?FGD.meca:k==="chauf"||k==="dchauf"?FGD.chauffeur:k==="dagent"?(ME&&ME.nom)||"":k==="dchef"?(opts("chefsAtelier")[0]||""):k==="rl"?(ME&&ME.nom)||"":k.startsWith("visa")?fgGet(FGD,`dm.${k.slice(4)}.tech`)||"":"";
+  const lst=k==="chef"||k==="soudchef"||k==="dchef"?opts("chefsAtelier"):k==="chauf"||k==="dchauf"?opts("@chauffeurs"):k==="dagent"?[...new Set(Object.values(PROFILES||{}).map(p=>p&&p.nom).filter(Boolean))]:opts("mecaniciens");
   $("#modal").innerHTML=`<div class="ov" id="ov"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="mt" style="width:min(520px,100%)">
     <header><h2 id="mt">${esc(l)}</h2><button class="btn sm" data-close aria-label="Fermer">✕</button></header>
     <form class="bd" id="sgF" novalidate><div class="fg" style="grid-template-columns:1fr"><div class="f"><label for="sg_nom">Nom et prénom <i>*</i></label><input id="sg_nom" list="sg_dl" value="${esc(def)}" autocomplete="off"><datalist id="sg_dl">${lst.map(z=>`<option value="${esc(z)}">`).join("")}</datalist><span class="em" id="sg_em" hidden>Indiquez le nom.</span></div>
@@ -1490,7 +1496,7 @@ function fgBind(){
     if(e.target.closest("#fgPdf")){fgPrint(FGD);return}
     if(e.target.closest("#fgAddP")){FGD.pieces=FGD.pieces||[];const x=fgCalc(FGD);FGD.pieces.push({dep:x.act.length===1?FG_DEPS[x.act[0]].l:""});fgAuto();fgRender();return}
     const rm=e.target.closest("[data-fgrm]");if(rm){FGD.pieces.splice(+rm.dataset.fgrm,1);fgAuto();fgRender();return}
-    const sg=e.target.closest("[data-fgsign]");if(sg){fgSignDlg(sg.dataset.fgsign,sg.dataset.l,()=>{fgSave(true);fgRender()});return}
+    const sg=e.target.closest("[data-fgsign]");if(sg){fgSignDlg(sg.dataset.fgsign,sg.dataset.l,()=>{if(FGERR&&FGERR.length){const x=fgCalc(FGD);FGERR=fgStepErr(FGD,x.etape);if(!FGERR.length)FGERR=null}fgSave(true);fgRender()});return}
     const us=e.target.closest("[data-fgunsign]");if(us){delete FGD.sig[us.dataset.fgunsign];fgAuto();fgRender();return}
     if(e.target.closest("#fgExitB")){if(fgExitBlock(FGD).length)return;fgSignDlg("rl","Responsable logistique — clôture du dossier",async()=>{
       FGD.statut=FG_CLOS;if(!FGD.sortie)FGD.sortie=nowDT();if(!(await fgSave()))return;fgAfterExit(FGD);schedule(true)});return}
@@ -1516,7 +1522,7 @@ function fgPrintHTML(r){
   const kv=rows=>`<table class="fp-kv">${rows.map(rw=>`<tr>${rw.map(([l,v,cs])=>`<th>${esc(l)}</th><td${cs?` colspan="${cs}"`:""}>${v||""}</td>`).join("")}</tr>`).join("")}</table>`;
   const sg=(k,l)=>{const s=fgSig(r,k);return`<div class="fp-sig"><div class="fp-sgt">${esc(l)}</div><div>Nom : <b>${s?esc(s.nom):""}</b></div><div>Date / heure : ${s?esc(fgDT(s.le)):""}</div><div class="fp-sgi">${s&&s.img?`<img src="${s.img}" alt="">`:s?'<span class="fp-val">✓ Validé électroniquement</span>':""}</div></div>`};
   const box=(t,b)=>`<div class="fp-box"><div class="fp-lab">${esc(t)}</div>${b?esc(b).replace(/\n/g,"<br>"):'<span class="fp-empty"></span>'}</div>`;
-  const p1=`<section class="fp">${hd(1,"Identification & diagnostic")}
+  const p1=`<section class="fp">${hd(1,"Identification, diagnostic & orientation")}
     ${kv([[["N° de fiche",`<b>${esc(r.num)}</b>`],["Marque / modèle",esc(r.marque)]],[["Immatriculation tracteur",esc(r.veh)+(r.veh&&C.vByImmat[r.veh]?` (N° parc ${esc(C.vByImmat[r.veh].camion||"")})`:"")],["Immatriculation remorque",esc(r.rem)]],
       [["Kilométrage entrée",has(r.kmin)?fN(r.kmin)+" km":""],["Priorité",esc(r.prio)]],[["Chauffeur",esc(r.chauffeur)],["Téléphone chauffeur",esc(r.tel)]],[["Apprenti",esc(r.apprenti)],["Lieu de la panne",esc(r.lieu)]],
       [["Garage / atelier",esc(r.garage)],["Mécanicien responsable",esc(r.meca)]],[["Entrée (date / heure)",fDT(r.entree)],["Sortie prévue",fD(r.sprev)]],[["Sortie réelle",fDT(r.sortie)],["Durée d'immobilisation",x.jours!==""?fN(x.jours,1)+" jour(s)":""]]])}
@@ -1524,7 +1530,8 @@ function fgPrintHTML(r){
     <table class="fp-kv"><tr><th>Type de panne</th>${FG_TYPES.map(([t,h])=>`<td class="${t==="Sécurité"?"fp-rose":""}"><span class="fp-cb">${r.tpanne===t?"☒":"☐"}</span> <b>${t}</b> <small>(${esc(h)})</small></td>`).join("")}</tr></table>
     <table class="fp-kv"><tr><th>Départements concernés</th>${FG_DK.map((k,i)=>`<td><span class="fp-cb">${r.deps&&r.deps[k]?"☒":"☐"}</span> ${i+1}. ${FG_DEPS[k].l} : <b>${r.deps&&r.deps[k]?"Oui":"Non"}</b></td>`).join("")}</tr></table>
     <div class="fp-leg"><b>Codification des points de contrôle :</b> <b>OK</b> = bon état · <b>AR</b> = à réparer (observation obligatoire) · <b>F</b> = fait, réparé. <span class="fp-rose">Ligne rose</span> = point de sécurité : sortie interdite tant qu'il reste « AR ».</div>
-    <div class="fp-leg">Workflow : 1. Entrée atelier → 2. Diagnostic & orientation → 3. Exécution & contrôles départements → 4. Pièces & coûts (GNF) → 5. Contrôle de sortie & validation. Situation actuelle : <b>${esc(x.statut)}</b>.</div>${ft}</section>`;
+    <div class="fp-leg">Workflow : 1. Entrée atelier → 2. Diagnostic & orientation → 3. Exécution & contrôles départements → 4. Pièces & coûts (GNF) → 5. Contrôle de sortie & validation. Situation actuelle : <b>${esc(x.statut)}</b>.</div>
+    <h2>Signatures / validations du diagnostic et de l'orientation</h2><div class="fp-sigs fp-sigs3">${FG_DSIGS.map(([k,l],i)=>sg(k,(i+1)+". "+l)).join("")}</div>${ft}</section>`;
   const dep=(k,p)=>{const D=FG_DEPS[k],on=r.deps&&r.deps[k];let g0="";
     const rows=D.pts.map(([g,l],i)=>{const n=i+1,c=on?fgGet(r,`ck.${k}.${n}`)||{}:{},sec=FG_SEC.has(k+n);const h=g!==g0?`<tr class="fp-g"><td colspan="6">${esc(g)}</td></tr>`:"";g0=g;
       return h+`<tr class="${sec?"fp-rose":""}"><td class="c">${n}</td><td>${esc(l)}${sec?" <b>(S)</b>":""}</td>${["OK","AR","F"].map(s=>`<td class="c fp-s">${c.s===s?"✕":""}</td>`).join("")}<td>${esc(c.o||"")}</td></tr>`}).join("");

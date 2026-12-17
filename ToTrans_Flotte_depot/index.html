@@ -521,7 +521,7 @@ const LOCK={
   statutsBL:["En attente","Retourné"],
   statutsFV:["À payer","Payé"],
   typesMvt:["Avance","Paiement / Règlement"],
-  catRepar:["Mécanique","Tôlerie","Soudure","Électricité","Pneumatique","Autre"],
+  proprietes:["Totrans","Partenaire"],
 };
 const DEFAULT_PARAMS={
   seuils:{permisJours:60,docSurveiller:60,docProche:30,entretienKm:1000,entretienJours:15,devise:"GNF",tauxGestion:15,fraisVoyage:250000},
@@ -555,7 +555,7 @@ const DEFAULT_PARAMS={
   documents:[{nom:"Assurance",obligatoire:true},{nom:"Vignette",obligatoire:true},{nom:"Carte grise",obligatoire:true},{nom:"Carte bleue / autorisation de transport",obligatoire:true},{nom:"Visite technique",obligatoire:true},{nom:"Autre autorisation",obligatoire:false}],
 };
 const LIST_LABELS={activites:"Types de missions (activités)",localisations:"Localisations",typesVehicule:"Types de véhicules",proprietaires:"Propriétaires",garages:"Garages",classifPanne:"Classification des pannes",categoriesPanne:"Catégories de panne (rapport)",fournisseurs:"Fournisseurs (demandes d'achat)",motifsSS:"Motifs « sans solution »",dispoPiece:"Disponibilité de la pièce",decisions:"Décisions de la Direction",origines:"Origines de maintenance",typesMaintenance:"Types de maintenance",gravite:"Gravité des accidents",responsabilite:"Responsabilité",statutsDossier:"Statuts dossier accident",reforme:"Décision de réforme",remplacement:"Décision de remplacement",typesConteneur:"Types de conteneur",etatsConteneur:"États du conteneur",statutsChauffeur:"Statuts chauffeur",permis:"Types de permis",cargaisons:"Types de cargaison",mecaniciens:"Mécaniciens / techniciens (fiches garage)",chefsAtelier:"Chefs d'atelier (signature des fiches garage)"};
-const LOCK_LABELS={phases:"Phases de mission",statutsMission:"Statuts de mission",typesPanne:"Gravité des pannes",statutsPanne:"Statuts de panne",statutsMaint:"Statuts de maintenance",catAccident:"Catégories d'accident",sitConteneur:"Situations du conteneur",chargeVide:"Chargé / vide",statutsBL:"Statuts du BL",statutsFV:"Frais de voyage",typesMvt:"Mouvements partenaires",catRepar:"Catégories d'entretien / réparation"};
+const LOCK_LABELS={phases:"Phases de mission",statutsMission:"Statuts de mission",typesPanne:"Gravité des pannes",statutsPanne:"Statuts de panne",statutsMaint:"Statuts de maintenance",catAccident:"Catégories d'accident",sitConteneur:"Situations du conteneur",chargeVide:"Chargé / vide",statutsBL:"Statuts du BL",statutsFV:"Frais de voyage",typesMvt:"Mouvements partenaires",proprietes:"Type de propriété du véhicule"};
 
 /* ======================================================================
    SCHÉMA DES DONNÉES : champs saisis (formulaires) — même découpage que les feuilles Excel
@@ -565,7 +565,7 @@ const ENT={
  vehicules:{nom:"Flotte",un:"camion",sheet:"FLOTTE",key:"immat",fields:[
   {s:"Identification"},
   {k:"immat",l:"Immatriculation",t:"text",req:1,uniq:1,lockEdit:1},{k:"camion",l:"N° de parc (N° camion)",t:"text",req:1,uniq:1,hint:"Unique : relié à l'immatriculation partout dans l'application."},
-  {k:"type",l:"Type de véhicule",t:"sel",o:"typesVehicule",req:1},{k:"marque",l:"Marque / modèle",t:"text"},{k:"proprio",l:"Propriétaire",t:"sel",o:"@proprios",req:1,hint:"Camion d'un partenaire : choisir le nom du partenaire (enregistré dans Partenaires)."},
+  {k:"type",l:"Type de véhicule",t:"sel",o:"typesVehicule",req:1},{k:"marque",l:"Marque / modèle",t:"text"},{k:"propriete",l:"Type de propriété",t:"sel",o:"!proprietes",req:1,def:"Totrans"},{k:"partenaire",l:"Partenaire propriétaire",t:"sel",o:"@partenaires",hint:"Obligatoire si le véhicule appartient à un partenaire (fiche créée dans Partenaires)."},
   {s:"Affectation et position"},
   {k:"chauffeur",l:"Chauffeur affecté",t:"sel",o:"@chauffeurs",req:1},{k:"loc",l:"Localisation actuelle",t:"free",o:"@lieux",req:1,hint:"Choisir dans la liste (parcs, garages, clients) ou taper le nom du site ou du client."},
   {k:"charge",l:"Statut du chargement",t:"sel",o:"!chargements"},
@@ -649,7 +649,7 @@ const ENT={
   {k:"km",l:"Kilométrage",t:"num",hint:"S'il dépasse celui de la flotte, le kilométrage du camion est mis à jour."},
   {s:"Montants"},
   {k:"qte",l:"Quantité de carburant (litres)",t:"num",hint:"Obligatoire dès qu'un prix au litre est saisi."},{k:"pu",l:"Prix unitaire",t:"num",money:1},{k:"peage",l:"Péage",t:"num",money:1},
-  {k:"frais",l:"Frais de route",t:"num",money:1},{k:"repar",l:"Réparation en route",t:"num",money:1},{k:"autres",l:"Autres dépenses",t:"num",money:1},
+  {k:"frais",l:"Frais de route",t:"num",money:1},{k:"repar",l:"Réparation en route",t:"num",money:1},{k:"salaire",l:"Salaire chauffeur",t:"num",money:1,hint:"Salaire versé au chauffeur de ce camion (imputé au partenaire propriétaire)."},{k:"autres",l:"Autres dépenses",t:"num",money:1},
   {k:"obs",l:"Observations",t:"area"}]},
  entretiens:{nom:"Entretien préventif",un:"entretien",sheet:"ENTRETIEN PRÉVENTIF",key:"veh",fields:[
   {k:"veh",l:"Véhicule",t:"sel",o:"@vehicules",req:1},{k:"type",l:"Entretien",t:"sel",o:"@entretiens",req:1},
@@ -671,15 +671,6 @@ const ENT={
   {k:"montant",l:"Montant (GNF)",t:"num",money:1,req:1},{k:"date",l:"Date",t:"date",req:1,def:"today"},
   {k:"mode",l:"Mode",t:"sel",o:"!modesPaiement"},{k:"ref",l:"Référence / justificatif",t:"text",hint:"N° de chèque, de reçu, de virement…"},
   {k:"veh",l:"Camion concerné (facultatif)",t:"sel",o:"@vehicules"},{k:"obs",l:"Observations",t:"area"}]},
- salaires:{nom:"Salaires chauffeurs",un:"salaire",sheet:"SALAIRES CHAUFFEURS",key:"chauffeur",fields:[
-  {k:"chauffeur",l:"Chauffeur",t:"sel",o:"@chauffeurs",req:1},{k:"veh",l:"Camion",t:"sel",o:"@vehicules",req:1,hint:"Repris du camion affecté au chauffeur."},
-  {k:"periode",l:"Période (mois / année)",t:"month",req:1,def:"month"},{k:"montant",l:"Montant (GNF)",t:"num",money:1,req:1},
-  {k:"date",l:"Date de paiement",t:"date",def:"today"},{k:"obs",l:"Observations",t:"area"}]},
- reparations:{nom:"Entretiens & réparations",un:"réparation",sheet:"ENTRETIENS & REPARATIONS",key:"veh",fields:[
-  {k:"da",l:"Demande d'achat liée (facultatif)",t:"sel",o:"@daAppr",hint:"Reprend le camion, le montant, la nature et la désignation de la DA approuvée."},
-  {k:"veh",l:"Camion",t:"sel",o:"@vehicules",req:1},{k:"date",l:"Date",t:"date",req:1,def:"today"},
-  {k:"categorie",l:"Catégorie",t:"free",o:"!catRepar",req:1,hint:"Tôlerie, mécanique, soudure, électricité… ou une autre catégorie."},
-  {k:"desc",l:"Description",t:"text",full:1,req:1},{k:"montant",l:"Montant (GNF)",t:"num",money:1,req:1},{k:"obs",l:"Observations",t:"area"}]},
  garage:{nom:"Fiches garage",un:"fiche garage",sheet:"FICHES GARAGE",key:"num",fields:[{k:"num",l:"N° de fiche",t:"text"},{k:"veh",l:"Tracteur",t:"text"},{k:"rem",l:"Remorque",t:"text"}]},
  achats:{nom:"Demandes d'achat",un:"demande d'achat",sheet:"DEMANDES D'ACHAT",key:"num",fields:[
   {s:"Demande"},
@@ -885,7 +876,7 @@ let confirmOut=false;
 /* ======================================================================
    CONNEXION, COMPTES ET DROITS
    ====================================================================== */
-const MODULES=[["achats","Demandes d'achat"],["paiements","Paiements (chèques)"],["vehicules","Flotte"],["missions","Missions"],["conteneurs","Conteneurs"],["chauffeurs","Chauffeurs"],["pannes","Pannes"],["maintenances","Maintenance"],["garage","Fiches garage (atelier)"],["accidents","Accidents"],["entretiens","Entretien préventif"],["documents","Documents"],["depenses","Carburant & dépenses"],["partenaires","Partenaires"],["mvtpart","Avances & paiements partenaires"],["salaires","Salaires chauffeurs"],["reparations","Entretiens & réparations (partenaires)"]];
+const MODULES=[["achats","Demandes d'achat"],["paiements","Paiements (chèques)"],["vehicules","Flotte"],["missions","Missions"],["conteneurs","Conteneurs"],["chauffeurs","Chauffeurs"],["pannes","Pannes"],["maintenances","Maintenance"],["garage","Fiches garage (atelier)"],["accidents","Accidents"],["entretiens","Entretien préventif"],["documents","Documents"],["depenses","Carburant & dépenses"],["partenaires","Partenaires"],["mvtpart","Avances & paiements partenaires"]];
 const allRights=v=>Object.fromEntries(MODULES.map(([k])=>[k,v]));
 const PRESETS={
   "Gestionnaire de flotte":{admin:false,droits:allRights("w")},
@@ -1073,7 +1064,7 @@ function compute(){
   AC.forEach(a=>{const x={};x.mission=(a.veh&&a.date)?missionAt(a.veh,a.date):"";x.jours=(a.veh&&a.date)?(a.reel?dnum(a.reel):T)-dnum(a.date):"";
     x.open=a.cat===AC_HS||(a.cat===AC_R&&!a.reel);c.ac[a.id]=x});
   // Dépenses
-  DE.forEach(d=>{const x={};x.carb=num(d.qte)*num(d.pu);x.total=x.carb+num(d.peage)+num(d.frais)+num(d.repar)+num(d.autres);c.de[d.id]=x});
+  DE.forEach(d=>{const x={};x.carb=num(d.qte)*num(d.pu);x.total=x.carb+num(d.peage)+num(d.frais)+num(d.repar)+num(d.autres)+num(d.salaire);c.de[d.id]=x});
   // Entretien préventif
   const per={};(P.entretiens||[]).forEach(e=>per[e.type]=e);
   EN.forEach(e=>{const x={};const p=per[e.type]||{};x.pkm=num(p.km)>0?num(p.km):"";x.pj=num(p.jours)>0?num(p.jours):"";
@@ -1190,7 +1181,7 @@ const ROUTES=[
   ["Saisie"],["flotte","Flotte","vehicules"],["missions","Missions","missions"],["conteneurs","Conteneurs","conteneurs"],["chauffeurs","Chauffeurs","chauffeurs"],
   ["Technique"],["indispo","En panne / au garage","vehicules"],["pannes","Pannes","pannes"],["garage","Fiches garage (atelier)","garage"],["garagehist","Historique garage par camion","garage"],["maintenance","Maintenance","maintenances"],["accidents","Accidents","accidents"],["entretien","Entretien préventif","entretiens"],
   ["Achats"],["achats","Demandes d'achat","achats"],["paiements","Paiements (chèques)","paiements"],
-  ["Partenaires"],["partenaires","Partenaires","partenaires"],["voyages","Voyages, BL & frais","missions"],["salaires","Salaires chauffeurs","salaires"],["reparations","Entretiens & réparations","reparations"],["mvtpart","Avances & paiements","mvtpart"],
+  ["Partenaires"],["partenaires","Partenaires","partenaires"],["mvtpart","Avances & paiements","mvtpart"],
   ["Administratif"],["documents","Documents","documents"],["depenses","Carburant & dépenses","depenses"],["parametres","Paramètres"],["utilisateurs","Utilisateurs"],
 ];
 let R="tableau", FICHE=null; const FILT={};
@@ -1626,7 +1617,7 @@ function fghBind(){const q=$("#fghQ");if(q){const goV=()=>{const r=vehResolve(q.
 const c_=(l,v,f,o={})=>({l,v,f,...o});
 const LIST_R={
  flotte:{col:"vehicules",title:"Flotte",sub:"Registre des camions et situation en temps réel. Le statut technique et la situation sont calculés à partir des pannes, maintenances, accidents et missions : on ne les saisit jamais.",
-  filters:[["dispo","Disponibilité",["Disponibles","En panne ou au garage"],v=>cv(v).statut===ST_OK?"Disponibles":"En panne ou au garage"],["statut","Statut technique",STATUTS,v=>cv(v).statut],["situation","Situation",SITUATIONS,v=>cv(v).situation],["charge","Chargement",LOCK.chargements,v=>v.charge||""],["prop","Propriété",["Camions partenaires","Camions de la société"],v=>partByNom(v.proprio)?"Camions partenaires":"Camions de la société"]],
+  filters:[["dispo","Disponibilité",["Disponibles","En panne ou au garage"],v=>cv(v).statut===ST_OK?"Disponibles":"En panne ou au garage"],["statut","Statut technique",STATUTS,v=>cv(v).statut],["situation","Situation",SITUATIONS,v=>cv(v).situation],["charge","Chargement",LOCK.chargements,v=>v.charge||""],["prop","Propriété",LOCK.proprietes,v=>vehPartNom(v)?"Partenaire":"Totrans"]],
   cols:[c_("Immatriculation",v=>plate(v.immat,false)),c_("N° de parc",v=>`<b>${esc(v.camion)}</b>`),c_("Type",v=>esc(v.type)),c_("Chauffeur",v=>esc(v.chauffeur||"—")),c_("Localisation",v=>esc(v.loc||"—")),c_("Chargement",v=>v.charge?pill(v.charge,v.charge==="Chargé"?"info":"mute"):""),
    c_("Statut technique",v=>pill(cv(v).statut)+(cv(v).mineure?` <span class="pill amb" title="Panne mineure ouverte">mineure</span>`:"")),c_("Situation",v=>pill(cv(v).situation)),
    c_("Mission",v=>esc(cv(v).mission)+(cv(v).dest?` <span class="muted">→ ${esc(cv(v).dest)}</span>`:"")),c_("Conteneur",v=>esc(cv(v).sitcont)+(cv(v).ncont?`<br><span class="muted">${esc(cv(v).ncont)}</span>`:"")),
@@ -1652,10 +1643,13 @@ const LIST_R={
   cols:[c_("Date",p=>fD(p.date),"d"),c_("Mode",p=>esc(p.mode||"Chèque")),c_("N° chèque / réf.",p=>`<b>${esc(p.num)}</b>`),c_("Banque",p=>esc(p.banque)),c_("Bénéficiaire",p=>esc(p.benef)),
    c_("DA réglées",p=>esc((p.das||[]).join(", ")),"w"),c_("Montant payé",p=>fM(p.montant),"n",{sum:p=>p.montant}),c_("Total des DA",p=>fM(payTot(p)),"n",{sum:p=>payTot(p)}),
    c_("Écart",p=>{const e=num(p.montant)-payTot(p);return e?`<span class="anom">${fM(e)}</span>`:""},"n"),c_("Scan",p=>(p.scans||[]).length?"📎 "+p.scans.length:'<span class="anom">à joindre</span>',"n")]},
- missions:{col:"missions",title:"Missions & mouvements",sub:"Quel camion, où, avec qui, pour quelle mission, depuis quand. Pour une mission EN COURS, renseigner la phase.",
-  filters:[["statut","Statut",LOCK.statutsMission,m=>m.statut]],sort:(a,b)=>String(b.dep||"").localeCompare(String(a.dep||"")),
-  cols:[c_("N° mission",m=>`<b>${esc(m.num)}</b>`),c_("Dossier",m=>esc(m.dossier)),c_("Camion",m=>plate(m.veh)),c_("Chauffeur",m=>esc(m.chauffeur)),c_("Client",m=>esc(m.client)),c_("Trajet",m=>esc(m.charg)+(m.dest?" → "+esc(m.dest):"")),
+ missions:{col:"missions",title:"Missions & mouvements",sub:"Quel camion, où, avec qui, pour quelle mission, depuis quand. Pour une mission EN COURS, renseigner la phase. Chaque voyage porte aussi sa recette brute, le retour du BL et les frais de voyage (250 000 GNF, payables seulement une fois le BL retourné).",ph:"Rechercher : N° de dossier, début d'immatriculation, N° de parc, partenaire, chauffeur…",
+  filters:[["statut","Statut",LOCK.statutsMission,m=>m.statut],["prop","Propriété",LOCK.proprietes,m=>partOfVeh(m.veh)?"Partenaire":"Totrans"],["bl","BL",LOCK.statutsBL,m=>m.bl||"En attente"],["fv","Frais de voyage",["Payés","À payer (BL retourné)","Bloqués (BL en attente)"],m=>fvEtat(m)]],sort:(a,b)=>String(b.dep||"").localeCompare(String(a.dep||"")),
+  match:(m,q)=>{const p=partOfVeh(m.veh);return!!(p&&p.nom.toLowerCase().includes(q))},
+  cols:[c_("N° mission",m=>`<b>${esc(m.num)}</b>`),c_("Dossier",m=>esc(m.dossier)),c_("Camion",m=>plate(m.veh)+(partOfVeh(m.veh)?`<br><span class="muted">${esc(partOfVeh(m.veh).nom)}</span>`:"")),c_("Chauffeur",m=>esc(m.chauffeur)),c_("Client",m=>esc(m.client)),c_("Trajet",m=>esc(m.charg)+(m.dest?" → "+esc(m.dest):"")),
    c_("Départ",m=>fD(m.dep),"d"),c_("Retour prévu",m=>fD(m.prev),"d"),c_("Retour réel",m=>fD(m.reel),"d"),c_("Statut",m=>pill(m.statut)),c_("Phase",m=>esc(m.phase)),
+   c_("Recette brute",m=>fM(m.recette),"n",{sum:m=>m.recette}),c_("BL",m=>m.statut==="ANNULÉE"?"":pill(m.bl==="Retourné"?"Retourné "+fD(m.dbl):"En attente",m.bl==="Retourné"?"ok":"warn")),
+   c_("Frais de voyage",m=>{if(m.statut==="ANNULÉE")return"";const e=fvEtat(m);return fM(fvAmt(m))+"<br>"+pill(e==="Payés"?"Payé "+fD(m.dfv):e==="À payer (BL retourné)"?"À payer":"Bloqué",e==="Payés"?"ok":e==="À payer (BL retourné)"?"info":"mute")},"n"),
    c_("Conteneurs",m=>C.mis[m.id].nbcont||"","n"),c_("Durée (j)",m=>C.mis[m.id].duree,"n"),c_("Retard (j)",m=>C.mis[m.id].retard,"n"),c_("Contrôles",m=>C.mis[m.id].ctrl.length?`<span class="anom">${esc(C.mis[m.id].ctrl.join(" · "))}</span>`:"","w")]},
  conteneurs:{col:"conteneurs",title:"Conteneurs",sub:"Une ligne par conteneur et par transport. Saisir la date de débarquement pour libérer le camion.",
   filters:[["actif","Afficher",["Sur un plateau","Débarqués"],k=>C.co[k.id].actif?"Sur un plateau":"Débarqués"]],sort:(a,b)=>String(b.dchg||"").localeCompare(String(a.dchg||"")),
@@ -1684,7 +1678,7 @@ const LIST_R={
    c_("Jours",f=>fgCalc(f).jours!==""?fN(fgCalc(f).jours,1):"","n"),c_("Total (GNF)",f=>fM(fgCalc(f).total),"n",{sum:f=>fgCalc(f).total})],
   click:f=>fgGo(f.id)},
  partenaires:{col:"partenaires",title:"Partenaires",ph:"Rechercher : partenaire, immatriculation (même partielle), N° de parc, N° de dossier de transit…",
-  sub:"Propriétaires de camions exploités par Totrans. Soldes cumulés depuis le début : recettes brutes − frais de gestion − dépenses (carburant, salaires, entretiens, frais de voyage payés) − avances et paiements. Pour une période précise : Rapports › Relevé partenaire.",
+  sub:"Propriétaires de camions exploités par Totrans. Soldes cumulés depuis le début : recettes brutes − frais de gestion − dépenses (carburant, salaires, entretiens, frais de voyage payés) − avances et paiements. Tout est repris des rubriques existantes (missions, carburant & dépenses, maintenance, fiches garage, accidents). Pour une période précise : Rapports › Relevé partenaire.",
   top:()=>partSuggest(),
   filters:[["solde","Solde",["En faveur du partenaire","Dû par le partenaire","Soldé"],p=>{const x=C.pf[p.id].solde;return x>0?"En faveur du partenaire":x<0?"Dû par le partenaire":"Soldé"}]],
   sort:(a,b)=>String(a.nom).localeCompare(String(b.nom),"fr"),
@@ -1694,20 +1688,6 @@ const LIST_R={
    c_("Net à revenir",p=>fM(C.pf[p.id].net),"n",{sum:p=>C.pf[p.id].net}),c_("Avances + paiements",p=>fM(C.pf[p.id].av+C.pf[p.id].pay),"n",{sum:p=>C.pf[p.id].av+C.pf[p.id].pay}),
    c_("Solde (GNF)",p=>soldeHTML(C.pf[p.id].solde),"n",{sum:p=>C.pf[p.id].solde})],
   click:p=>{PARTID=p.id;go("partenaire")}},
- voyages:{col:"missions",title:"Voyages, BL & frais de voyage",base:m=>m.statut!=="ANNULÉE",ph:"Rechercher : N° de dossier, début d'immatriculation, N° de parc, partenaire, chauffeur…",
-  sub:"Recette brute de chaque voyage, retour du BL (Bill of Lading) et frais de voyage (250 000 GNF par voyage). Les frais de voyage ne peuvent être marqués « Payé » qu'une fois le BL « Retourné » avec sa date de retour.",
-  filters:[["part","Camions",["Camions partenaires","Camions de la société"],m=>partOfVeh(m.veh)?"Camions partenaires":"Camions de la société"],["bl","BL",LOCK.statutsBL,m=>m.bl||"En attente"],["fv","Frais de voyage",["Payés","À payer (BL retourné)","Bloqués (BL en attente)"],m=>fvEtat(m)]],
-  sort:(a,b)=>String(b.dep||"").localeCompare(String(a.dep||"")),
-  match:(m,q)=>{const p=partOfVeh(m.veh);return!!(p&&p.nom.toLowerCase().includes(q))},
-  cols:[c_("N° voyage",m=>`<b>${esc(m.num)}</b>`),c_("Dossier",m=>esc(m.dossier)),c_("Camion",m=>plate(m.veh)),c_("Partenaire",m=>esc((partOfVeh(m.veh)||{}).nom||"")),c_("Chauffeur",m=>esc(m.chauffeur)),
-   c_("Départ",m=>fD(m.dep),"d"),c_("Retour",m=>fD(m.reel),"d"),c_("Recette brute",m=>fM(m.recette),"n",{sum:m=>m.recette}),c_("BL",m=>pill(m.bl||"En attente",m.bl==="Retourné"?"ok":"warn")),c_("Retour du BL",m=>fD(m.dbl),"d"),
-   c_("Frais de voyage",m=>fM(fvAmt(m)),"n",{sum:m=>fvAmt(m)}),c_("Paiement des frais",m=>{const e=fvEtat(m);return pill(e==="Payés"?"Payé "+fD(m.dfv):e==="À payer (BL retourné)"?"À payer":"Bloqué (BL en attente)",e==="Payés"?"ok":e==="À payer (BL retourné)"?"info":"mute")})]},
- salaires:{col:"salaires",title:"Salaires chauffeurs",sub:"Salaire versé au chauffeur, par camion et par mois. Il est déduit du solde du partenaire propriétaire du camion.",
-  filters:[["part","Camions",["Camions partenaires","Camions de la société"],r=>partOfVeh(r.veh)?"Camions partenaires":"Camions de la société"]],sort:(a,b)=>String(b.periode||"").localeCompare(String(a.periode||""))||String(a.chauffeur).localeCompare(String(b.chauffeur)),
-  cols:[c_("Période",r=>esc(fMois(r.periode))),c_("Chauffeur",r=>`<b>${esc(r.chauffeur)}</b>`),c_("Camion",r=>plate(r.veh)),c_("Partenaire",r=>esc((partOfVeh(r.veh)||{}).nom||"")),c_("Date de paiement",r=>fD(r.date),"d"),c_("Montant (GNF)",r=>fM(r.montant),"n",{sum:r=>r.montant}),c_("Observations",r=>esc(r.obs),"w")]},
- reparations:{col:"reparations",title:"Entretiens & réparations",sub:"Coûts d'entretien et de réparation à imputer au camion (et donc au partenaire propriétaire) : tôlerie, mécanique, soudure, électricité… Une ligne peut reprendre une demande d'achat approuvée.",
-  filters:[["categorie","Catégorie",LOCK.catRepar,r=>LOCK.catRepar.includes(r.categorie)?r.categorie:"Autre"],["part","Camions",["Camions partenaires","Camions de la société"],r=>partOfVeh(r.veh)?"Camions partenaires":"Camions de la société"]],sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||"")),
-  cols:[c_("Date",r=>fD(r.date),"d"),c_("Camion",r=>plate(r.veh)),c_("Partenaire",r=>esc((partOfVeh(r.veh)||{}).nom||"")),c_("Catégorie",r=>esc(r.categorie)),c_("Description",r=>esc(r.desc),"w"),c_("DA",r=>esc(r.da)),c_("Montant (GNF)",r=>fM(r.montant),"n",{sum:r=>r.montant})]},
  mvtpart:{col:"mvtpart",title:"Avances & paiements partenaires",sub:"Sommes déjà versées aux partenaires : avances et paiements / règlements. Elles sont déduites du net à revenir pour obtenir le solde.",
   filters:[["type","Type",LOCK.typesMvt,r=>r.type]],sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||"")),
   cols:[c_("Date",r=>fD(r.date),"d"),c_("Type",r=>pill(r.type,r.type==="Avance"?"warn":"info")),c_("Partenaire",r=>`<b>${esc(r.part)}</b>`),c_("Camion",r=>r.veh?plate(r.veh):""),c_("Mode",r=>esc(r.mode)),c_("Référence",r=>esc(r.ref)),c_("Montant (GNF)",r=>fM(r.montant),"n",{sum:r=>r.montant})]},
@@ -1728,9 +1708,9 @@ const LIST_R={
    c_("Jours restants",d=>C.do[d.id].jours,"n"),c_("Statut",d=>pill(C.do[d.id].statut,["ok","amb","warn","bad","hs"][C.do[d.id].niv])),c_("Observations",d=>esc(d.obs),"w")]},
  depenses:{col:"depenses",title:"Carburant & dépenses",sub:"Coûts d'exploitation par véhicule et par mission. Les totaux suivent les filtres.",
   filters:[],sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||"")),
-  cols:[c_("Date",d=>fD(d.date),"d"),c_("Camion",d=>plate(d.veh)),c_("Mission",d=>esc(d.mission)),c_("Km",d=>fN(d.km),"n"),c_("Carburant (L)",d=>fN(d.qte),"n",{sum:d=>d.qte,plain:1}),
+  cols:[c_("Date",d=>fD(d.date),"d"),c_("Camion",d=>plate(d.veh)),c_("Mission",d=>esc(d.mission)),c_("Km",d=>fN(d.km),"n"),c_("Dossier",d=>esc(depDos(d))),c_("Carburant (L)",d=>fN(d.qte),"n",{sum:d=>d.qte,plain:1}),
    c_("Prix unit.",d=>fM(d.pu),"n"),c_("Montant carburant",d=>fM(C.de[d.id].carb),"n",{sum:d=>C.de[d.id].carb}),c_("Péage",d=>fM(d.peage),"n",{sum:d=>d.peage}),
-   c_("Frais de route",d=>fM(d.frais),"n",{sum:d=>d.frais}),c_("Réparation en route",d=>fM(d.repar),"n",{sum:d=>d.repar}),c_("Autres",d=>fM(d.autres),"n",{sum:d=>d.autres}),
+   c_("Frais de route",d=>fM(d.frais),"n",{sum:d=>d.frais}),c_("Réparation en route",d=>fM(d.repar),"n",{sum:d=>d.repar}),c_("Autres",d=>fM(d.autres),"n",{sum:d=>d.autres}),c_("Salaire chauffeur",d=>fM(d.salaire),"n",{sum:d=>d.salaire}),
    c_("Total",d=>`<b>${fM(C.de[d.id].total)}</b>`,"n",{sum:d=>C.de[d.id].total})]},
  entretien:{col:"entretiens",title:"Entretien préventif",sub:"Échéances par kilométrage et/ou par date. Saisir la date et/ou le km du dernier entretien ; les périodicités se règlent dans Paramètres.",
   filters:[["statut","Statut",["🔴 Échéance dépassée","🟠 Échéance proche","🟢 À jour","⚫ À renseigner"],e=>C.en[e.id].statut]],sort:(a,b)=>C.en[b.id].niveau-C.en[a.id].niveau||String(a.veh).localeCompare(String(b.veh)),
@@ -1739,7 +1719,7 @@ const LIST_R={
    c_("Km restants",e=>fN(C.en[e.id].krest),"n"),c_("Jours restants",e=>C.en[e.id].jrest,"n"),c_("Statut",e=>pill(C.en[e.id].statut))]},
 };
 function vList(){
-  const L=LIST_R[R],E=ENT[L.col];const F=FILT[R]||(FILT[R]={q:"",...(R==="voyages"?{part:"Camions partenaires"}:R==="flotte"?{dispo:"Disponibles"}:R==="achats"&&(myVal()||isAdmin())?{moi:"À traiter par moi"}:{})});
+  const L=LIST_R[R],E=ENT[L.col];const F=FILT[R]||(FILT[R]={q:"",...(R==="flotte"?{dispo:"Disponibles"}:R==="achats"&&(myVal()||isAdmin())?{moi:"À traiter par moi"}:{})});
   return`<div class="ph"><div><h1>${esc(L.title)}</h1><p>${esc(L.sub)}</p></div>
     <div class="acts">${R==="indispo"&&canW("achats")?`<button class="btn" data-new="achats">+ Demande d'achat</button>`:""}${canW(L.col)&&L.addLbl?`<button class="btn pri" data-new="${L.col}">${esc(L.addLbl)}</button>`:""}${R==="garage"?`<a class="btn" href="#garagehist">Historique par camion</a>`:""}${canW(L.col)&&!L.noAdd&&!L.addLbl?`<button class="btn pri" data-new="${L.col}">+ Ajouter ${E.un==="intervention"||E.un==="entretien"?"une":FEM.includes(E.un)?"une":"un"} ${esc(E.un)}</button>`:""}</div></div>
    ${L.top?L.top():""}<div class="tb"><input type="search" id="q" placeholder="${esc(L.ph||"Rechercher : début d'immatriculation, N° de parc, nom, lieu…")}" value="${esc(F.q)}" aria-label="Rechercher">
@@ -1907,7 +1887,7 @@ function vFiche(){
       <label>Kilométrage (facultatif)<input name="km" type="number" min="0" step="any" inputmode="decimal" value="${esc(v.km??"")}"></label>
       <button class="btn pri" type="submit">Enregistrer</button><span class="muted" id="posMsg">${v.maj?"Dernière mise à jour : "+fD(v.maj):""}</span></form></div>`:""}
   <div class="g2">
-    <div class="panel"><h3>Identification</h3><div class="fields">${F("Propriétaire",partByNom(v.proprio)&&canR("partenaires")?`<a href="#partenaire" data-part="${esc(partByNom(v.proprio).id)}">${esc(v.proprio)}</a> <span class="muted">(partenaire)</span>`:esc(v.proprio))}${F("Marque / modèle",esc(v.marque))}${F("Chauffeur",esc(v.chauffeur))}${F("Téléphone",esc(x.tel))}${F("Localisation actuelle",esc(v.loc))}${F("Statut du chargement",v.charge?pill(v.charge,v.charge==="Chargé"?"info":"mute"):"")}${F("Kilométrage",has(v.km)?fN(v.km)+" km":"")}${F("Dernière mise à jour",fD(v.maj))}${F("Observations",esc(v.obs))}</div></div>
+    <div class="panel"><h3>Identification</h3><div class="fields">${F("Propriété",partOfVeh(im)?`Partenaire : ${canR("partenaires")?`<a href="#partenaire" data-part="${esc(partOfVeh(im).id)}">${esc(partOfVeh(im).nom)}</a>`:esc(partOfVeh(im).nom)}`:"Totrans")}${F("Marque / modèle",esc(v.marque))}${F("Chauffeur",esc(v.chauffeur))}${F("Téléphone",esc(x.tel))}${F("Localisation actuelle",esc(v.loc))}${F("Statut du chargement",v.charge?pill(v.charge,v.charge==="Chargé"?"info":"mute"):"")}${F("Kilométrage",has(v.km)?fN(v.km)+" km":"")}${F("Dernière mise à jour",fD(v.maj))}${F("Observations",esc(v.obs))}</div></div>
     <div class="panel"><h3>Situation actuelle</h3><div class="fields">${F("Mission en cours",esc(x.mission!=="—"?x.mission:""))}${F("Destination",esc(x.dest))}${F("Situation conteneur",esc(x.sitcont))}${F("N° conteneur",esc(x.ncont))}${F("Motif d'immobilisation",esc(x.motif))}${F("Garage",esc(x.garage))}${F("Pièce",esc(x.piece))}${F("Immobilisé depuis",x.depuis?fD(x.depuis)+" ("+x.jours+" j)":"")}${F("Documents",pill(x.docs))}${F("Entretien préventif",pill(x.entretien))}${F("Coût total cumulé",fM(x.ctot)+" "+esc(P.seuils.devise))}</div></div>
   </div>
   ${(()=>{const y=TODAY.slice(0,4),mo=TODAY.slice(0,7);const ok=hm.filter(m=>m.statut==="TERMINÉE");
@@ -1986,7 +1966,7 @@ function opts(src){
   if(src==="@dossiers")return dossiers();
   if(src==="@partenaires")return(S.partenaires||[]).map(p=>p.nom).filter(Boolean).sort((a,b)=>a.localeCompare(b,"fr"));
   if(src==="@proprios"){const g=new Set([...(P.listes.proprietaires||[]),...(S.partenaires||[]).map(p=>p.nom).filter(Boolean)]);S.vehicules.forEach(v=>{if(v.proprio)g.add(v.proprio)});return[...g]}
-  if(src==="@daAppr")return S.achats.filter(a=>a.num&&daSt(a)==="APPROUVÉE").sort((a,b)=>String(b.num).localeCompare(String(a.num),"fr",{numeric:true})).map(a=>a.num);
+
   if(src==="@missions")return S.missions.map(m=>m.num).filter(Boolean).sort().reverse();
   if(src==="@docs")return P.documents.map(d=>d.nom);
   if(src==="@refsDA")return daRefs();
@@ -2001,6 +1981,7 @@ let FORM=null;
 function openForm(col,row,preset){
   const E=ENT[col];const isNew=!row;const data=row?{...row}:{};
   if(isNew){E.fields.forEach(f=>{if(f.def==="today")data[f.k]=TODAY;else if(f.def==="nextMission")data[f.k]=nextMission();else if(f.def==="nextDA")data[f.k]=nextDA();else if(f.def==="month")data[f.k]=TODAY.slice(0,7);else if(f.def==="tauxGestion")data[f.k]=num(P.seuils.tauxGestion??15);else if(f.def==="fraisVoyage")data[f.k]=num(P.seuils.fraisVoyage??250000);else if(f.def)data[f.k]=f.def});Object.assign(data,preset||{})}
+  if(col==="vehicules"&&!data.propriete){const pn=vehPartNom(data);data.propriete=pn?"Partenaire":"Totrans";if(pn)data.partenaire=partByNom(pn).nom}
   FORM={col,id:row?row.id:null,isNew};
   const ro=!canW(col);
   const field=f=>{
@@ -2076,13 +2057,13 @@ function autoFill(col,t){
   if(col==="conteneurs"&&t.name==="veh"){const m=S.missions.find(m=>m.veh===t.value&&m.statut==="EN COURS");if(m)set("mission",m.num)}
   if(col==="depenses"&&t.name==="veh"){const m=S.missions.find(m=>m.veh===t.value&&m.statut==="EN COURS");if(m){set("mission",m.num);if(m.dossier)set("dossier",m.dossier)}}
   if(col==="depenses"&&t.name==="mission"){const m=C.misByNum[t.value];const el=$("#f_dossier");if(m&&m.dossier&&el)el.value=m.dossier;if(m&&m.veh)set("veh",m.veh)}
+  if(col==="vehicules"&&t.name==="propriete"&&t.value==="Totrans"){const el=$("#f_partenaire");if(el)el.value=""}
+  if(col==="vehicules"&&t.name==="partenaire"&&t.value){const el=$("#f_propriete");if(el)el.value="Partenaire"}
   if(col==="missions"&&t.name==="bl"&&t.value==="Retourné")set("dbl",TODAY);
   if(col==="missions"&&t.name==="dbl"&&t.value){const el=$("#f_bl");if(el)el.value="Retourné"}
   if(col==="missions"&&t.name==="fvst"){const bl=$("#f_bl"),db=$("#f_dbl");const d=t.closest(".f"),em=d&&d.querySelector(".em");
     if(t.value==="Payé"&&!(bl&&bl.value==="Retourné"&&db&&db.value)){if(em){em.textContent="Bloqué : passez d'abord le BL à « Retourné » avec sa date de retour.";em.hidden=false;d.classList.add("err")}}
     else{if(em)em.hidden=true;if(d)d.classList.remove("err");if(t.value==="Payé")set("dfv",TODAY)}}
-  if(col==="salaires"&&t.name==="chauffeur"){const v=S.vehicules.find(v=>v.chauffeur===t.value);if(v)set("veh",v.immat)}
-  if(col==="reparations"&&t.name==="da"&&t.value){const a=S.achats.find(a=>a.num===t.value);if(a){const put=(k,v)=>{const el=$("#f_"+k);if(el&&has(v))el.value=v};if(a.veh)put("veh",a.veh);put("montant",a.montant);put("categorie",natureDA(a));put("desc",daMain(a).main+(daMain(a).others.length?` (+ ${daMain(a).others.length} autre(s))`:"")+" – "+a.num);if(a.date)put("date",a.date)}}
   if(col==="pannes"&&t.name==="veh"){const v=C.vByImmat[t.value];if(v&&v.loc)set("lieu",v.loc)}
   if(col==="achats"&&t.name==="veh"){const el=$("#f_ref");if(el){const cur=el.value;el.innerHTML=`<option value=""></option>`+daRefs(t.value).map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join("")}}
   if(col==="achats"&&t.name==="ref"&&t.value){const nat=daRefNature(t.value);const ne=$("#f_nature");if(nat&&ne&&!ne.value)ne.value=nat}
@@ -2130,7 +2111,8 @@ async function submitForm(extra,opt={}){
     if(data.fvst==="Payé"&&!data.dfv)data.dfv=TODAY;if(data.fvst!=="Payé")delete data.dfv}
   if(col==="depenses"){if(num(data.pu)>0&&!(num(data.qte)>0))bad("qte","Quantité de litres obligatoire pour le carburant.");
     if(!data.dossier&&data.mission&&C.misByNum[data.mission]&&C.misByNum[data.mission].dossier)data.dossier=C.misByNum[data.mission].dossier}
-  if(col==="reparations"&&data.da&&(S.reparations||[]).some(r=>r.id!==id&&r.da===data.da))bad("da","Cette demande d'achat est déjà reprise dans une autre ligne.");
+  if(col==="vehicules"){if(data.propriete==="Partenaire"){if(!data.partenaire)bad("partenaire","Choisissez le partenaire propriétaire (ou créez sa fiche dans Partenaires).");else data.proprio=data.partenaire}
+    else{delete data.partenaire;if(!data.proprio||partByNom(data.proprio))data.proprio="Société (parc propre)"}}
   if(col==="partenaires"&&has(data.taux)&&num(data.taux)>100)bad("taux","Saisir un pourcentage entre 0 et 100.");
   if(col==="paiements"){data.das=FORM.das||[];if(!data.das.length)bad("das","Cochez au moins une demande d'achat réglée par ce paiement.")}
   E.fields.forEach(f=>{if(!f.k)return;const v=data[f.k];
@@ -2242,10 +2224,8 @@ async function doExport(){
   if((S.paiements||[]).length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.paiements.map(p=>({"Date":fD(p.date),"Mode":p.mode||"Chèque","N° chèque / réf.":p.num,"Banque":p.banque||"","Bénéficiaire":p.benef||"","DA réglées":(p.das||[]).join(", "),"Montant payé":p.montant??"","Total des DA":payTot(p),"Copies jointes":(p.scans||[]).length,"Observations":p.obs||""}))),"PAIEMENTS");
   if((S.garage||[]).length){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.garage.map(f=>{const x=fgCalc(f);return{"N° fiche":f.num,"Tracteur":f.veh||"","Remorque":f.rem||"","Marque / modèle":f.marque||"","Entrée":fDT(f.entree),"Sortie prévue":fD(f.sprev),"Sortie réelle":fDT(f.sortie),"Jours d'immobilisation":x.jours===""?"":Math.round(x.jours*10)/10,"Priorité":f.prio||"","Type de panne":f.tpanne||"","Départements":fgActive(f).map(k=>FG_DEPS[k].l).join(", "),"Garage":f.garage||"","Mécanicien":f.meca||"","Chauffeur":f.chauffeur||"","Panne signalée":f.panne||"","Diagnostic":f.diag||"","Points AR":x.ar.length,"Points de sécurité AR":x.secAR.length,"Total pièces":x.pieces,"Main-d'œuvre":x.mo,"Transport":num(f.transp),"Divers":num(f.divers),"TOTAL GÉNÉRAL":x.total,"Décision de sortie":f.decision||"","Réserves":f.reserves||"","Statut":fgClosed(f)?"CLÔTURÉE":"Étape "+x.etape+" – "+FG_STEPS[x.etape-1]}})),"FICHES GARAGE");
     const LP=S.garage.flatMap(f=>(f.pieces||[]).map((l,i)=>({"N° fiche":f.num,"Tracteur":f.veh||"","Ligne":i+1,"Département":l.dep||"","Pièce / fourniture":l.des||"","Quantité":l.qte??"","Prix unitaire":l.pu??"","Total ligne":fgLigne(l),"Fournisseur / N° bon":l.four||"","État":l.etat||""})));if(LP.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(LP),"PIÈCES GARAGE")}
-  if((S.partenaires||[]).length){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.partenaires.map(p=>{const t=C.pf[p.id];return{"Partenaire":p.nom,"Téléphone":p.tel||"","Email":p.email||"","Adresse":p.adr||"","Taux frais de gestion (%)":tauxOf(p),"Camions":partVehs(p).map(v=>v.immat+(v.camion?" ("+v.camion+")":"")).join(", "),"Recettes brutes":t.recettes,"Frais de gestion":t.fg,"Carburant":t.carb,"Salaires":t.salaires,"Entretiens & réparations":t.repar,"Frais de voyage payés":t.fv,"Total dépenses":t.dep,"Net à revenir":t.net,"Avances":t.av,"Paiements":t.pay,"Solde":t.solde}})),"PARTENAIRES")}
+  if((S.partenaires||[]).length){XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.partenaires.map(p=>{const t=C.pf[p.id];return{"Partenaire":p.nom,"Téléphone":p.tel||"","Email":p.email||"","Adresse":p.adr||"","Taux frais de gestion (%)":tauxOf(p),"Camions":partVehs(p).map(v=>v.immat+(v.camion?" ("+v.camion+")":"")).join(", "),"Recettes brutes":t.recettes,"Frais de gestion":t.fg,"Carburant (L)":t.litres,"Carburant":t.carb,"Salaires":t.salaires,"Entretiens & réparations":t.repar,"Frais de voyage payés":t.fv,"Total dépenses":t.dep,"Net à revenir":t.net,"Avances":t.av,"Paiements":t.pay,"Solde":t.solde}})),"PARTENAIRES")}
   if((S.mvtpart||[]).length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.mvtpart.map(r=>({"Date":fD(r.date),"Type":r.type||"","Partenaire":r.part||"","Camion":r.veh||"","Mode":r.mode||"","Référence":r.ref||"","Montant":r.montant??"","Observations":r.obs||""}))),"AVANCES PAIEMENTS");
-  if((S.salaires||[]).length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.salaires.map(r=>({"Période":fMois(r.periode),"Chauffeur":r.chauffeur||"","Camion":r.veh||"","Partenaire":(partOfVeh(r.veh)||{}).nom||"","Date de paiement":fD(r.date),"Montant":r.montant??""}))),"SALAIRES CHAUFFEURS");
-  if((S.reparations||[]).length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(S.reparations.map(r=>({"Date":fD(r.date),"Camion":r.veh||"","Partenaire":(partOfVeh(r.veh)||{}).nom||"","Catégorie":r.categorie||"","Description":r.desc||"","DA":r.da||"","Montant":r.montant??""}))),"ENTRETIENS REPARATIONS");
   const al=C.alerts.flatMap(a=>a.rows.map(r=>({"Niveau":a.u?"URGENT":"À TRAITER","Rubrique":a.lab,"Camion / chauffeur":r.veh||r.immat||r.nom||"","Détail":r.doc||r.num||r.type||r.classif||""})));
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(al),"ALERTES");
   const out=XLSX.write(wb,{type:"array",bookType:"xlsx"});
@@ -2488,8 +2468,10 @@ function rpDossier(){
    ====================================================================== */
 let PARTID=null, PART_ROWS={};
 const partByNom=n=>n?(S.partenaires||[]).find(p=>p.nom&&nrm(p.nom)===nrm(n))||null:null;
-const partOfVeh=im=>{const v=C.vByImmat&&C.vByImmat[im];return v?partByNom(v.proprio):null};
-const partVehs=p=>p?S.vehicules.filter(v=>v.immat&&v.proprio&&nrm(v.proprio)===nrm(p.nom)).sort((a,b)=>String(a.camion||"").localeCompare(String(b.camion||""),"fr",{numeric:true})||String(a.immat).localeCompare(String(b.immat))):[];
+// Partenaire d'un véhicule : type de propriété « Partenaire » + partenaire choisi (anciennes fiches : propriétaire au nom d'un partenaire)
+const vehPartNom=v=>{if(!v||v.propriete==="Totrans")return"";const n=v.propriete==="Partenaire"?v.partenaire:(v.partenaire||v.proprio);const p=partByNom(n);return p?p.nom:""};
+const partOfVeh=im=>{const v=C.vByImmat&&C.vByImmat[im];return v?partByNom(vehPartNom(v)):null};
+const partVehs=p=>p?S.vehicules.filter(v=>v.immat&&nrm(vehPartNom(v))===nrm(p.nom)).sort((a,b)=>String(a.camion||"").localeCompare(String(b.camion||""),"fr",{numeric:true})||String(a.immat).localeCompare(String(b.immat))):[];
 const tauxOf=p=>p&&has(p.taux)?num(p.taux):num(P.seuils.tauxGestion??15);
 const fvAmt=m=>has(m.fvm)?num(m.fvm):num(P.seuils.fraisVoyage??250000);
 const blOk=m=>m.bl==="Retourné"&&!!m.dbl;
@@ -2503,14 +2485,21 @@ function vehFin(im,pr){
   const x={im,v:C.vByImmat[im]||{},taux:tauxOf(p)};
   x.vo=M.filter(m=>inPr(m.dep||m.reel,pr));
   x.carbL=S.depenses.filter(d=>d.veh===im&&(num(d.qte)||num(d.pu))&&inPr(d.date,pr));
-  x.sal=(S.salaires||[]).filter(r=>r.veh===im&&inPr((r.periode||"")+"-01",pr));
-  x.rep=(S.reparations||[]).filter(r=>r.veh===im&&inPr(r.date,pr));
+  x.sal=S.depenses.filter(d=>d.veh===im&&num(d.salaire)&&inPr(d.date,pr));
+  x.rep=repItems(im,pr);
   x.fvP=M.filter(m=>m.fvst==="Payé"&&inPr(m.dfv||m.dbl||m.dep,pr));
   x.fvA=M.filter(m=>m.fvst!=="Payé"&&blOk(m)&&inPr(m.dbl,pr));
   x.recettes=sum(x.vo,m=>m.recette);x.fg=Math.round(x.recettes*x.taux/100);
   x.litres=sum(x.carbL,d=>d.qte);x.carb=sum(x.carbL,d=>C.de[d.id]?C.de[d.id].carb:num(d.qte)*num(d.pu));
-  x.salaires=sum(x.sal,r=>r.montant);x.repar=sum(x.rep,r=>r.montant);x.fv=sum(x.fvP,fvAmt);x.fvAPayer=sum(x.fvA,fvAmt);
+  x.salaires=sum(x.sal,d=>d.salaire);x.repar=sum(x.rep,r=>r.montant);x.fv=sum(x.fvP,fvAmt);x.fvAPayer=sum(x.fvA,fvAmt);
   x.dep=x.carb+x.salaires+x.repar+x.fv;x.net=x.recettes-x.fg-x.dep;return x}
+// Entretiens et réparations : mêmes sources que le rapport « Coûts par camion » (maintenance, fiches garage, accidents, réparations en route)
+function repItems(im,pr){const L=[];
+  S.maintenances.filter(m=>m.veh===im&&inPr(m.sreel||m.entree,pr)).forEach(m=>{const t=C.ma[m.id]?C.ma[m.id].total:num(m.cp)+num(m.cmo);if(t)L.push({date:m.sreel||m.entree,src:"Maintenance",cat:m.type||m.origine||"",desc:[m.travaux,m.garage].filter(Boolean).join(" · "),montant:t,col:"maintenances",r:m})});
+  (S.garage||[]).filter(f=>f.veh===im&&inPr(String(f.sortie||f.entree||"").slice(0,10),pr)).forEach(f=>{const t=fgCalc(f).total;if(t)L.push({date:String(f.sortie||f.entree||"").slice(0,10),src:"Fiche garage "+(f.num||""),cat:fgActive(f).map(k=>FG_DEPS[k].l).join(", "),desc:String(f.diag||f.panne||""),montant:t,col:"garage",r:f})});
+  S.accidents.filter(a=>a.veh===im&&inPr(a.date,pr)&&num(a.cout)).forEach(a=>L.push({date:a.date,src:"Accident",cat:"",desc:[a.desc,a.garage].filter(Boolean).join(" · "),montant:num(a.cout),col:"accidents",r:a}));
+  S.depenses.filter(d=>d.veh===im&&inPr(d.date,pr)&&num(d.repar)).forEach(d=>L.push({date:d.date,src:"Réparation en route",cat:"",desc:[d.mission,d.obs].filter(Boolean).join(" · "),montant:num(d.repar),col:"depenses",r:d}));
+  return L.sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")))}
 function partFin(p,pr,veh){
   const V=partVehs(p).filter(v=>!veh||v.immat===veh);const xs=V.map(v=>vehFin(v.immat,pr));
   const mv=(S.mvtpart||[]).filter(m=>m.part&&nrm(m.part)===nrm(p.nom)&&inPr(m.date,pr)&&(!veh||m.veh===veh));
@@ -2518,12 +2507,12 @@ function partFin(p,pr,veh){
   t.av=sum(mv.filter(m=>m.type==="Avance"),m=>m.montant);t.pay=sum(mv.filter(m=>m.type!=="Avance"),m=>m.montant);t.solde=t.net-t.av-t.pay;return t}
 // Propriétaires de camions pas encore enregistrés comme partenaires
 function partMissing(){const base=new Set(DEFAULT_PARAMS.listes.proprietaires.concat(P.listes.proprietaires||[]).map(nrm));
-  return[...new Set(S.vehicules.map(v=>String(v.proprio||"").trim()).filter(n=>n&&!base.has(nrm(n))&&!partByNom(n)))].sort((a,b)=>a.localeCompare(b,"fr"))}
+  return[...new Set(S.vehicules.filter(v=>!v.propriete).map(v=>String(v.proprio||"").trim()).filter(n=>n&&!base.has(nrm(n))&&!partByNom(n)))].sort((a,b)=>a.localeCompare(b,"fr"))}
 function partSuggest(){const l=partMissing();if(!l.length||!canW("partenaires"))return"";
   return`<div class="banner" data-kind="info"><span><b>${l.length} propriétaire(s) de camions</b> ne sont pas encore enregistrés comme partenaires : ${l.map(esc).join(", ")}.</span><button class="btn sm pri" data-mkpart>Les enregistrer comme partenaires</button></div>`}
 async function partCreateAll(btn){btn.disabled=true;const l=partMissing();
   try{for(const n of l)await putDoc("partenaires",newId(),{nom:n,taux:num(P.seuils.tauxGestion??15)});toast(l.length+" partenaire(s) enregistré(s) : complétez téléphone et adresse")}catch(e){btn.disabled=false;toast("Enregistrement impossible : "+(e.message||e.code||""))}}
-const finCols=(lab,f)=>[c_("Voyages",x=>x.vo.length,"n",nb(x=>x.vo.length)),c_("Recettes brutes",x=>fM(x.recettes),"n",{sum:x=>x.recettes}),c_(lab,x=>fM(x.fg),"n",{sum:x=>x.fg}),
+const finCols=(lab)=>[c_("Voyages",x=>x.vo.length,"n",nb(x=>x.vo.length)),c_("Recettes brutes",x=>fM(x.recettes),"n",{sum:x=>x.recettes}),c_(lab,x=>fM(x.fg),"n",{sum:x=>x.fg}),
   c_("Carburant (L)",x=>fN(x.litres),"n",nb(x=>x.litres)),c_("Carburant",x=>fM(x.carb),"n",{sum:x=>x.carb}),c_("Salaires",x=>fM(x.salaires),"n",{sum:x=>x.salaires}),c_("Entretiens & réparations",x=>fM(x.repar),"n",{sum:x=>x.repar}),
   c_("Frais de voyage",x=>fM(x.fv),"n",{sum:x=>x.fv}),c_("Total dépenses",x=>fM(x.dep),"n",{sum:x=>x.dep}),c_("Net à revenir",x=>`<b>${fM(x.net)}</b>`,"n",{sum:x=>x.net})];
 function vPart(){
@@ -2540,8 +2529,8 @@ function vPart(){
   <div class="panel"><div class="fiche-h"><span style="font-family:var(--f-display);font-size:24px;font-weight:700">${esc(p.nom)}</span>${pill(t.V.length+" camion"+(t.V.length>1?"s":""),"info")}${pill("Frais de gestion "+fN(tauxOf(p),2).replace(/,00$/,"")+" %","mute")}</div>
     <div class="fields" style="margin-top:10px">${F("Téléphone",esc(p.tel))}${F("Email",esc(p.email))}${F("Adresse",esc(p.adr))}${F("Observations",esc(p.obs))}</div></div>
   <div class="tiles">${tile("Recettes brutes",fM(t.recettes),dev,"#2f6fd6")}${tile("Frais de gestion",fM(t.fg),fN(tauxOf(p),2).replace(/,00$/,"")+" % du brut","#8e5bb0")}${tile("Dépenses",fM(t.dep),"carburant, salaires, entretiens, frais de voyage","#d97a00")}${tile("Net à revenir",fM(t.net),dev,"var(--navy)")}${tile("Avances + paiements",fM(t.av+t.pay),`avances ${fM(t.av)} · paiements ${fM(t.pay)}`,"#4f8f5f")}${tile(t.solde>=0?"Solde en faveur du partenaire":"Solde dû par le partenaire",fM(Math.abs(t.solde)),dev,t.solde>=0?"var(--ok)":"var(--bad)")}</div>
-  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">Camions du partenaire et soldes par camion <span class="muted">(${t.V.length})</span></h3>${canW("vehicules")?`<button class="btn sm" data-new="vehicules" data-preset="${esc(JSON.stringify({proprio:p.nom}))}">+ Camion</button>`:""}</div>
-    <div class="tw" data-prows="veh">${tableHTML(t.xs,vcols,{empty:`Aucun camion : sur la fiche du camion (Flotte › Modifier), choisissez « ${esc(p.nom)} » comme propriétaire.`})}</div>
+  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">Camions du partenaire et soldes par camion <span class="muted">(${t.V.length})</span></h3>${canW("vehicules")?`<button class="btn sm" data-new="vehicules" data-preset="${esc(JSON.stringify({propriete:"Partenaire",partenaire:p.nom}))}">+ Camion</button>`:""}</div>
+    <div class="tw" data-prows="veh">${tableHTML(t.xs,vcols,{empty:`Aucun camion : sur la fiche du camion (Flotte › Modifier), choisissez le type de propriété « Partenaire » puis « ${esc(p.nom)} ».`})}</div>
     ${t.fvAPayer?`<p class="muted" style="margin:8px 0 0;font-size:13px">Frais de voyage à payer (BL retournés, pas encore marqués payés, non déduits) : <b>${fM(t.fvAPayer)} ${dev}</b>.</p>`:""}</div>
   <div class="g2">
     <div class="panel"><h3>Solde consolidé</h3><div class="tw"><table class="t"><tbody>
@@ -2571,11 +2560,11 @@ function rpPart(){
   const CR=Object.values(CB).sort((a,b)=>String(a.dos).localeCompare(String(b.dos),"fr",{numeric:true}));
   h+=rpSec("Carburant (par dossier de transit)",CR,[c_("Dossier de transit",g=>g.dos?`<b>${esc(g.dos)}</b>`:'<span class="muted">sans dossier</span>'),c_("Camion",g=>plate(g.veh)),c_("Voyages",g=>esc([...new Set(g.l.map(d=>d.mission).filter(Boolean))].join(", ")),"w"),c_("Pleins",g=>g.l.length,"n",nb(g=>g.l.length)),c_("Litres",g=>fN(sum(g.l,d=>d.qte)),"n",nb(g=>sum(g.l,d=>d.qte))),c_("Montant",g=>fM(sum(g.l,d=>C.de[d.id].carb)),"n",{sum:g=>sum(g.l,d=>C.de[d.id].carb)})],{sheet:"Carburant"});
   const RE=t.xs.flatMap(x=>x.rep).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
-  h+=rpSec("Frais d'entretiens et réparations",RE,[c_("Date",r=>fD(r.date),"d"),c_("Camion",r=>plate(r.veh)),c_("Catégorie",r=>esc(r.categorie)),c_("Description",r=>esc(r.desc),"w"),c_("DA",r=>esc(r.da)),c_("Montant",r=>fM(r.montant),"n",{sum:r=>r.montant})],{sheet:"Entretiens"});
+  h+=rpSec("Frais d'entretiens et réparations",RE,[c_("Date",r=>fD(r.date),"d"),c_("Camion",r=>plate(r.r.veh)),c_("Origine",r=>esc(r.src)),c_("Nature",r=>esc(r.cat)),c_("Détail",r=>esc(r.desc),"w"),c_("Montant",r=>fM(r.montant),"n",{sum:r=>r.montant})],{sheet:"Entretiens",note:"Repris des rubriques Maintenance, Fiches garage, Accidents et des réparations en route (Carburant & dépenses)."});
   const FV=t.xs.flatMap(x=>x.fvP);const fva=t.fvAPayer;
   h+=rpSec(`Frais de voyage (${fM(num(P.seuils.fraisVoyage??250000))} ${dev} par BL retourné)`,FV,[c_("Voyage",m=>esc(m.num)),c_("Dossier",m=>esc(m.dossier)),c_("Camion",m=>plate(m.veh)),c_("Retour du BL",m=>fD(m.dbl),"d"),c_("Payé le",m=>fD(m.dfv),"d"),c_("Montant",m=>fM(fvAmt(m)),"n",{sum:fvAmt})],{sheet:"Frais de voyage",note:fva?`En plus : ${fM(fva)} ${dev} de frais de voyage sur BL retournés restent à payer (non déduits tant qu'ils ne sont pas marqués « Payé »).`:""});
-  const SA=t.xs.flatMap(x=>x.sal).sort((a,b)=>String(a.periode||"").localeCompare(String(b.periode||"")));
-  h+=rpSec("Salaires chauffeurs",SA,[c_("Période",r=>esc(fMois(r.periode))),c_("Chauffeur",r=>esc(r.chauffeur)),c_("Camion",r=>plate(r.veh)),c_("Payé le",r=>fD(r.date),"d"),c_("Montant",r=>fM(r.montant),"n",{sum:r=>r.montant})],{sheet:"Salaires"});
+  const SA=t.xs.flatMap(x=>x.sal).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  h+=rpSec("Salaires chauffeurs",SA,[c_("Date",d=>fD(d.date),"d"),c_("Camion",d=>plate(d.veh)),c_("Chauffeur",d=>esc((C.misByNum[d.mission]||{}).chauffeur||(C.vByImmat[d.veh]||{}).chauffeur||"")),c_("Observations",d=>esc(d.obs),"w"),c_("Montant",d=>fM(d.salaire),"n",{sum:d=>d.salaire})],{sheet:"Salaires",note:"Saisis dans Carburant & dépenses (champ « Salaire chauffeur »)."});
   h+=rpSec("Avances et paiements déjà versés",t.mv.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))),[c_("Date",r=>fD(r.date),"d"),c_("Type",r=>esc(r.type)),c_("Mode",r=>esc(r.mode)),c_("Référence",r=>esc(r.ref)),c_("Camion",r=>r.veh?esc(r.veh):""),c_("Montant",r=>fM(r.montant),"n",{sum:r=>r.montant})],{sheet:"Avances paiements",note:RP.pveh?"Filtre camion : seules les avances et paiements rattachés à ce camion sont repris.":""});
   const SL=[["Recettes brutes",t.recettes],[`Frais de gestion Totrans (${tx} % du brut)`,-t.fg],[`Carburant (${fN(t.litres)} L)`,-t.carb],["Salaires chauffeurs",-t.salaires],["Entretiens et réparations",-t.repar],["Frais de voyage payés",-t.fv],["NET À REVENIR AU PARTENAIRE",t.net,1],["Avances versées",-t.av],["Paiements effectués",-t.pay],[t.solde>=0?"SOLDE EN FAVEUR DU PARTENAIRE":"SOLDE DÛ PAR LE PARTENAIRE",t.solde,1]].map(([l,v,b])=>({l,v,b}));
   h+=rpSec("Calcul du solde du partenaire",SL,[c_("Libellé",r=>r.b?`<b>${esc(r.l)}</b>`:esc(r.l),"w"),c_(`Montant (${dev})`,r=>r.b?`<b>${fM(r.v)}</b>`:fM(r.v),"n")],{sheet:"Solde",count:false});

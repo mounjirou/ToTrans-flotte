@@ -648,7 +648,7 @@ const ENT={
   {k:"dossier",l:"N° dossier de transit",t:"free",o:"@dossiers",hint:"Repris automatiquement de la mission."},
   {k:"km",l:"Kilométrage",t:"num",hint:"S'il dépasse celui de la flotte, le kilométrage du camion est mis à jour."},
   {s:"Montants"},
-  {k:"qte",l:"Quantité de carburant (litres)",t:"num",hint:"Obligatoire dès qu'un prix au litre est saisi."},{k:"pu",l:"Prix unitaire",t:"num",money:1},{k:"peage",l:"Péage",t:"num",money:1},
+  {k:"qte",l:"Quantité de carburant (litres)",t:"num",hint:"Obligatoire dès qu'un prix au litre est saisi."},{k:"pu",l:"Prix unitaire",t:"num",money:1},{k:"mcarb",l:"Montant carburant (si litres inconnus)",t:"num",money:1,hint:"Seulement quand les litres ne sont pas connus (ex. reprise d'un fichier Excel). Sinon : litres × prix unitaire."},{k:"peage",l:"Péage",t:"num",money:1},
   {k:"frais",l:"Frais de route",t:"num",money:1},{k:"repar",l:"Réparation en route",t:"num",money:1},{k:"salaire",l:"Salaire chauffeur",t:"num",money:1,hint:"Salaire versé au chauffeur de ce camion (imputé au partenaire propriétaire)."},{k:"autres",l:"Autres dépenses",t:"num",money:1},
   {k:"obs",l:"Observations",t:"area"}]},
  entretiens:{nom:"Entretien préventif",un:"entretien",sheet:"ENTRETIEN PRÉVENTIF",key:"veh",fields:[
@@ -1064,7 +1064,7 @@ function compute(){
   AC.forEach(a=>{const x={};x.mission=(a.veh&&a.date)?missionAt(a.veh,a.date):"";x.jours=(a.veh&&a.date)?(a.reel?dnum(a.reel):T)-dnum(a.date):"";
     x.open=a.cat===AC_HS||(a.cat===AC_R&&!a.reel);c.ac[a.id]=x});
   // Dépenses
-  DE.forEach(d=>{const x={};x.carb=num(d.qte)*num(d.pu);x.total=x.carb+num(d.peage)+num(d.frais)+num(d.repar)+num(d.autres)+num(d.salaire);c.de[d.id]=x});
+  DE.forEach(d=>{const x={};x.carb=num(d.qte)*num(d.pu)||num(d.mcarb);x.total=x.carb+num(d.peage)+num(d.frais)+num(d.repar)+num(d.autres)+num(d.salaire);c.de[d.id]=x});
   // Entretien préventif
   const per={};(P.entretiens||[]).forEach(e=>per[e.type]=e);
   EN.forEach(e=>{const x={};const p=per[e.type]||{};x.pkm=num(p.km)>0?num(p.km):"";x.pj=num(p.jours)>0?num(p.jours):"";
@@ -2484,13 +2484,13 @@ function vehFin(im,pr){
   const M=S.missions.filter(m=>m.veh===im&&m.statut!=="ANNULÉE");const p=partOfVeh(im);
   const x={im,v:C.vByImmat[im]||{},taux:tauxOf(p)};
   x.vo=M.filter(m=>inPr(m.dep||m.reel,pr));
-  x.carbL=S.depenses.filter(d=>d.veh===im&&(num(d.qte)||num(d.pu))&&inPr(d.date,pr));
+  x.carbL=S.depenses.filter(d=>d.veh===im&&(num(d.qte)||num(d.pu)||num(d.mcarb))&&inPr(d.date,pr));
   x.sal=S.depenses.filter(d=>d.veh===im&&num(d.salaire)&&inPr(d.date,pr));
   x.rep=repItems(im,pr);
   x.fvP=M.filter(m=>m.fvst==="Payé"&&inPr(m.dfv||m.dbl||m.dep,pr));
   x.fvA=M.filter(m=>m.fvst!=="Payé"&&blOk(m)&&inPr(m.dbl,pr));
   x.recettes=sum(x.vo,m=>m.recette);x.fg=Math.round(x.recettes*x.taux/100);
-  x.litres=sum(x.carbL,d=>d.qte);x.carb=sum(x.carbL,d=>C.de[d.id]?C.de[d.id].carb:num(d.qte)*num(d.pu));
+  x.litres=sum(x.carbL,d=>d.qte);x.carb=sum(x.carbL,d=>C.de[d.id]?C.de[d.id].carb:(num(d.qte)*num(d.pu)||num(d.mcarb)));
   x.salaires=sum(x.sal,d=>d.salaire);x.repar=sum(x.rep,r=>r.montant);x.fv=sum(x.fvP,fvAmt);x.fvAPayer=sum(x.fvA,fvAmt);
   x.dep=x.carb+x.salaires+x.repar+x.fv;x.net=x.recettes-x.fg-x.dep;return x}
 // Entretiens et réparations : mêmes sources que le rapport « Coûts par camion » (maintenance, fiches garage, accidents, réparations en route)
@@ -2575,7 +2575,7 @@ function rpPart(){
 }
 /* --- Rapport : carburant par dossier de transit ------------------------ */
 function rpCarbDos(){
-  const all=S.depenses.filter(d=>num(d.qte)||num(d.pu)).map(d=>({d,dos:depDos(d),m:C.misByNum[d.mission]||{}}));
+  const all=S.depenses.filter(d=>num(d.qte)||num(d.pu)||num(d.mcarb)).map(d=>({d,dos:depDos(d),m:C.misByNum[d.mission]||{}}));
   const sel=RP.dosl||[];const rows=(sel.length?all.filter(x=>sel.includes(x.dos)):all.filter(x=>x.dos)).sort((a,b)=>String(a.dos).localeCompare(String(b.dos),"fr",{numeric:true})||String(a.d.date||"").localeCompare(String(b.d.date||"")));
   const sans=all.filter(x=>!x.dos).length;const dev=esc(P.seuils.devise||"GNF");const mt=x=>C.de[x.d.id].carb;
   const L=sum(rows,x=>x.d.qte),M=sum(rows,mt);

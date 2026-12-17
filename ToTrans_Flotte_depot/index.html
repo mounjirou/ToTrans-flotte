@@ -695,6 +695,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pad=n=>String(n).padStart(2,"0");
 const nowD=new Date();
 const TODAY=`${nowD.getFullYear()}-${pad(nowD.getMonth()+1)}-${pad(nowD.getDate())}`;
+const pnRep=p=>p.statut==="RÉPARÉE"||(p.statut!=="PANNE SANS SOLUTION"&&/^20\d\d-\d\d-\d\d/.test(p.dreel||"")&&p.dreel<=TODAY&&(!p.date||p.dreel>=String(p.date).slice(0,10)));
 const dnum=s=>{if(!s)return null;const[y,m,d]=String(s).slice(0,10).split("-").map(Number);if(!y||!m||!d)return null;return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const dtnum=s=>{const d=dnum(s);if(d==null)return null;const t=String(s).length>10?String(s).slice(11,16).split(":").map(Number):[0,0];return d+((t[0]||0)*60+(t[1]||0))/1440};
 const T=dnum(TODAY), NOW=T+(nowD.getHours()*60+nowD.getMinutes())/1440;
@@ -1055,7 +1056,7 @@ function compute(){
     x.retard=(p.veh&&p.statut!=="RÉPARÉE"&&p.dprev&&T>dnum(p.dprev))?T-dnum(p.dprev):"";
     const a=[];if(!p.type)a.push("Gravité à préciser");if(!p.statut)a.push("Statut à préciser");
     if(p.statut==="PANNE SANS SOLUTION"&&!p.motif)a.push("Motif à préciser");if(p.statut==="RÉPARÉE"&&!p.dreel)a.push("Date réelle de réparation manquante");
-    x.ctrl=a;x.open=p.statut!=="RÉPARÉE";c.pn[p.id]=x});
+    x.ctrl=a;x.open=!pnRep(p);c.pn[p.id]=x});
   // Maintenance
   MA.forEach(m=>{const x={};x.total=num(m.cp)+num(m.cmo);
     x.duree=(m.entree&&m.statut!=="PLANIFIÉE")?(m.sreel?dnum(m.sreel):T)-dnum(m.entree):"";
@@ -1078,13 +1079,13 @@ function compute(){
   V.forEach(v=>{const x={};const im=v.immat;
     const acc=AC.filter(a=>a.veh===im), pn=PN.filter(p=>p.veh===im), ma=MA.filter(m=>m.veh===im), fgl=(S.garage||[]).filter(f=>f.veh===im||f.rem===im), fgO=fgl.find(fgOpenRec);
     const nHS=acc.filter(a=>a.cat===AC_HS).length, nAR=acc.filter(a=>a.cat===AC_R&&!a.reel).length;
-    const nSS=pn.filter(p=>p.type===PT_GR&&p.statut==="PANNE SANS SOLUTION").length, nPG=pn.filter(p=>p.type===PT_GR&&p.statut!=="RÉPARÉE").length;
-    const nMA=ma.filter(m=>m.statut==="EN COURS").length, nMIN=pn.filter(p=>p.type===PT_MIN&&p.statut!=="RÉPARÉE").length;
+    const nSS=pn.filter(p=>p.type===PT_GR&&p.statut==="PANNE SANS SOLUTION").length, nPG=pn.filter(p=>p.type===PT_GR&&!pnRep(p)).length;
+    const nMA=ma.filter(m=>m.statut==="EN COURS").length, nMIN=pn.filter(p=>p.type===PT_MIN&&!pnRep(p)).length;
     const nPLAN=M.filter(m=>m.veh===im&&m.statut==="PLANIFIÉE").length;
     x.statut=nHS?ST_HS:nAR?ST_AR:nSS?ST_SS:nPG?ST_PG:(nMA||fgO)?ST_MA:ST_OK;
     // dernière sortie du garage (maintenance TERMINÉE, panne RÉPARÉE, accident remis en service), enregistrée après la dernière mise à jour de la fiche camion
     const tsOf=r=>{const t=Date.parse(r&&r._maj||"");return isFinite(t)?t:0}, vts=tsOf(v);
-    const sorties=[...ma.filter(m=>m.statut==="TERMINÉE").map(m=>[m,m.sreel]),...pn.filter(p=>p.statut==="RÉPARÉE").map(p=>[p,p.dreel]),...acc.filter(a=>a.reel).map(a=>[a,a.reel]),...fgl.filter(fgClosed).map(f=>[f,String(f.sortie||"").slice(0,10)])].filter(([r])=>tsOf(r)>vts);
+    const sorties=[...ma.filter(m=>m.statut==="TERMINÉE").map(m=>[m,m.sreel]),...pn.filter(pnRep).map(p=>[p,p.dreel]),...acc.filter(a=>a.reel).map(a=>[a,a.reel]),...fgl.filter(fgClosed).map(f=>[f,String(f.sortie||"").slice(0,10)])].filter(([r])=>tsOf(r)>vts);
     x.sortieGarage=sorties.length?sorties.map(([,d])=>d||"").sort().pop()||TODAY:"";
     x.garageLoc=x.statut===ST_OK&&/garage/i.test(v.loc||"")&&!x.sortieGarage;if(x.garageLoc)x.statut=ST_MA; // localisé dans un garage (sans sortie enregistrée depuis) : indisponible
     const mis=M.find(m=>m.statut==="EN COURS"&&m.veh===im);
@@ -1093,7 +1094,7 @@ function compute(){
       mis?(x.phase||"En mission"):nPLAN?"En attente de mission":"Disponible";
     x.mineure=nMIN>0;
     const kc=CO.find(k=>c.co[k.id].actif&&k.veh===im);x.sitcont=kc?kc.sit||"":"Sans conteneur";x.ncont=kc?kc.num:"";
-    const aOpen=acc.find(a=>c.ac[a.id].open), pOpen=pn.find(p=>p.type===PT_GR&&p.statut!=="RÉPARÉE"), mOpen=ma.find(m=>m.statut==="EN COURS");
+    const aOpen=acc.find(a=>c.ac[a.id].open), pOpen=pn.find(p=>p.type===PT_GR&&!pnRep(p)), mOpen=ma.find(m=>m.statut==="EN COURS");
     x.motif=x.garage=x.piece=x.depuis="";
     if(x.statut!==ST_OK){
       x.motif=aOpen?"Accident : "+(aOpen.desc||""):pOpen?(pOpen.classif||"")+" – "+(pOpen.nature||""):mOpen?"Maintenance : "+(mOpen.travaux||""):fgO?"Fiche garage "+fgO.num+" : "+(fgO.diag||fgO.panne||""):x.garageLoc?"Localisé au garage (aucune maintenance saisie)":"";
@@ -1138,7 +1139,7 @@ function buildAlerts(){
   return[
     A("da",1,"Demandes d'achat en attente de votre décision","Ouvrir la demande : vérifier les montants et les pièces, puis valider, approuver ou rejeter.","achats",S.achats.filter(daATraiter),
       [["N° DA",r=>esc(r.num)],["Objet",r=>esc(r.objet)],["Camion",r=>plate(r.veh)],["Montant",r=>fM(r.montant),"n"],["Statut",r=>daPill(r)]]),
-    A("immob",1,"Camions immobilisés (panne grave)","Suivre la réparation avec le garage ; décider si la pièce manque.","vehicules",V.filter(v=>[ST_PG,ST_SS].includes(c.veh[v.id].statut)),
+    A("immob",1,"Camions immobilisés (panne grave)","Suivre la réparation avec le garage ; décider si la pièce manque.","vehicules",V.filter(v=>c.veh[v.id].statut===ST_PG),
       [...vcol,["Localisation",v=>esc(v.loc)],["Garage",v=>esc(c.veh[v.id].garage)],["Jours d'immob.",v=>c.veh[v.id].jours,"n"],["Motif / pièce",v=>esc(c.veh[v.id].motif)+(c.veh[v.id].piece?`<br><span class="muted">${esc(c.veh[v.id].piece)}</span>`:""),"w"]]),
     A("ss",1,"Pannes sans solution : décision de la Direction","Décider : réparation, achat de pièce, cannibalisation ou remplacement du véhicule.","pannes",S.pannes.filter(p=>p.veh&&p.statut==="PANNE SANS SOLUTION"),
       [["Camion",p=>plate(p.veh)],["Organe",p=>esc(p.classif)],["Motif",p=>esc(p.motif)],["Jours d'immob.",p=>c.pn[p.id].jours,"n"],["Décision",p=>esc(p.decision||"—")]]),
@@ -1159,7 +1160,7 @@ function buildAlerts(){
       [["Camion",e=>plate(e.veh)],["Entretien",e=>esc(e.type)],["Échéance",e=>c.en[e.id].ej!==""?fD(isoOf(c.en[e.id].ej)):"","d"],["Km restants",e=>fN(c.en[e.id].krest),"n"],["Statut",e=>pill(c.en[e.id].statut)]]),
     A("maret",0,"Maintenances en retard (sortie garage dépassée)","Relancer le garage ou mettre à jour la date prévue.","maintenances",S.maintenances.filter(m=>c.ma[m.id].retard>0),
       [["Camion",m=>plate(m.veh)],["Garage",m=>esc(m.garage)],["Sortie prévue",m=>fD(m.sprev),"d"],["Retard (j)",m=>c.ma[m.id].retard,"n"],["Travaux",m=>esc(m.travaux),"w"]]),
-    A("min",0,"Pannes mineures à réparer (camion toujours en service)","Programmer la réparation au prochain passage au dépôt.","pannes",S.pannes.filter(p=>p.veh&&p.type===PT_MIN&&p.statut!=="RÉPARÉE"),
+    A("min",0,"Pannes mineures à réparer (camion toujours en service)","Programmer la réparation au prochain passage au dépôt.","pannes",S.pannes.filter(p=>p.veh&&p.type===PT_MIN&&!pnRep(p)),
       [["Camion",p=>plate(p.veh)],["Organe",p=>esc(p.classif)],["Signalée le",p=>fD(p.date),"d"],["Pièce",p=>esc(p.dispo)],["Nature",p=>esc(p.nature),"w"]]),
     A("docech",0,"Documents arrivant à échéance","Lancer le renouvellement.","documents",S.documents.filter(d=>[1,2].includes(c.do[d.id].niv)),
       [["Camion",d=>plate(d.veh)],["Document",d=>esc(d.doc)],["Expiration",d=>fD(d.dexp),"d"],["Jours",d=>c.do[d.id].jours,"n"],["Statut",d=>pill(c.do[d.id].statut)]]),
@@ -1306,6 +1307,8 @@ function fgExitBlock(r){
   if(x.etape<5)e.push("Terminer d'abord les étapes 1 à 4");
   if(x.secAR.length)e.push(`Point(s) de sécurité encore « AR » : ${x.secAR.map(fgPtLabel).join(" ; ")}`);
   FG_SORTIE.forEach((l,i)=>{const n=i+1;const v=n===5?((r.pieces||[]).length?(r.ancRem?"Oui":"Non"):"Oui"):fgGet(r,`sc.${n}.v`);if(!v)e.push(`Check-list de sortie : « ${l} »`);else if(v==="Non"&&n<5&&!String(fgGet(r,`sc.${n}.o`)||"").trim())e.push(`Check-list de sortie : observation pour « ${l} » (Non)`)});
+  if(r.sortie&&r.entree&&String(r.sortie)<String(r.entree))e.push("Date de sortie réelle antérieure à la date d'entrée");
+  if(r.sortie&&String(r.sortie).slice(0,10)>TODAY)e.push("Date de sortie réelle dans le futur");
   if((r.pieces||[]).length&&!r.ancRem)e.push("Cocher « Anciennes pièces remises au responsable logistique »");
   if(!has(r.kmout))e.push("Kilométrage à la sortie");else if(has(r.kmin)&&num(r.kmout)<num(r.kmin))e.push("Kilométrage de sortie inférieur à celui d'entrée");
   if(!r.decision)e.push("Décision de sortie");else if(r.decision==="Non apte")e.push("Décision « Non apte » : le camion ne peut pas sortir");
@@ -1388,7 +1391,7 @@ function fgTabId(r,x,ro){
     ${fgIn("meca","Mécanicien responsable",{req:1,list:opts("mecaniciens")})}
     ${fgIn("entree","Date et heure d'entrée",{t:"dt",req:1})}
     ${fgIn("sprev","Date de sortie prévue",{t:"date"})}
-    ${fgIn("sortie","Date et heure de sortie réelle",{t:"dt",dis:1,hint:"Posée à la clôture du dossier par le responsable logistique."})}
+    ${fgIn("sortie","Date et heure de sortie réelle",{t:"dt",hint:"À saisir quand le camion sort réellement du garage. Laissée vide, elle prend la date et l'heure de la validation de sortie."})}
     <div class="f"><label>Durée d'immobilisation</label><output class="fgout" id="fgJours">${x.jours!==""?fN(x.jours,1)+" jour(s)"+(fgClosed(r)?"":" (en cours)"):"—"}</output>${x.retard?`<span class="hint anom">Sortie prévue dépassée de ${x.retard} j</span>`:""}</div>
     ${fgIn("prio","Priorité",{t:"sel",o:FG_PRIO,req:1})}
     ${fgIn("lieu","Lieu de la panne",{list:opts("@lieux"),hint:"Port, ville, route, chantier…"})}
@@ -1617,16 +1620,16 @@ function fghBind(){const q=$("#fghQ");if(q){const goV=()=>{const r=vehResolve(q.
 const c_=(l,v,f,o={})=>({l,v,f,...o});
 const LIST_R={
  flotte:{col:"vehicules",title:"Flotte",sub:"Registre des camions et situation en temps réel. Le statut technique et la situation sont calculés à partir des pannes, maintenances, accidents et missions : on ne les saisit jamais.",
-  filters:[["dispo","Disponibilité",["Disponibles","En panne ou au garage"],v=>cv(v).statut===ST_OK?"Disponibles":"En panne ou au garage"],["statut","Statut technique",STATUTS,v=>cv(v).statut],["situation","Situation",SITUATIONS,v=>cv(v).situation],["charge","Chargement",LOCK.chargements,v=>v.charge||""],["prop","Propriété",LOCK.proprietes,v=>vehPartNom(v)?"Partenaire":"Totrans"]],
+  filters:[["dispo","Disponibilité",["Disponibles","En panne ou au garage","Hors parc actif (sans solution / HS)"],v=>cv(v).statut===ST_OK?"Disponibles":[ST_SS,ST_HS].includes(cv(v).statut)?"Hors parc actif (sans solution / HS)":"En panne ou au garage"],["statut","Statut technique",STATUTS,v=>cv(v).statut],["situation","Situation",SITUATIONS,v=>cv(v).situation],["charge","Chargement",LOCK.chargements,v=>v.charge||""],["prop","Propriété",LOCK.proprietes,v=>vehPartNom(v)?"Partenaire":"Totrans"]],
   cols:[c_("Immatriculation",v=>plate(v.immat,false)),c_("N° de parc",v=>`<b>${esc(v.camion)}</b>`),c_("Type",v=>esc(v.type)),c_("Chauffeur",v=>esc(v.chauffeur||"—")),c_("Localisation",v=>esc(v.loc||"—")),c_("Chargement",v=>v.charge?pill(v.charge,v.charge==="Chargé"?"info":"mute"):""),
    c_("Statut technique",v=>pill(cv(v).statut)+(cv(v).mineure?` <span class="pill amb" title="Panne mineure ouverte">mineure</span>`:"")),c_("Situation",v=>pill(cv(v).situation)),
    c_("Mission",v=>esc(cv(v).mission)+(cv(v).dest?` <span class="muted">→ ${esc(cv(v).dest)}</span>`:"")),c_("Conteneur",v=>esc(cv(v).sitcont)+(cv(v).ncont?`<br><span class="muted">${esc(cv(v).ncont)}</span>`:"")),
    c_("Jours immob.",v=>cv(v).jours,"n"),c_("Documents",v=>pill(cv(v).docs)+(scansVeh(v.immat).length?` <span class="muted" title="Documents scannés">📎 ${scansVeh(v.immat).length}</span>`:"")),c_("Entretien",v=>pill(cv(v).entretien)),c_("Km",v=>fN(v.km),"n"),
    c_("Anomalies",v=>cv(v).anom.length?`<span class="anom">${esc(cv(v).anom.join(" · "))}</span>`:"","w")],
   click:v=>{FICHE=v.immat;go("fiche")}},
- indispo:{col:"vehicules",title:"Camions en panne ou au garage",noAdd:1,base:v=>cv(v).statut!==ST_OK,
-  sub:"Tous les camions indisponibles aujourd'hui : panne grave, panne sans solution, maintenance ou garage, accident. Ils redeviennent disponibles dès que la panne est RÉPARÉE, la maintenance TERMINÉE ou le camion remis en service (même si sa localisation indique encore le garage).",
-  filters:[["statut","Statut technique",STATUTS.filter(s=>s!==ST_OK),v=>cv(v).statut]],sort:(a,b)=>num(cv(b).jours)-num(cv(a).jours),
+ indispo:{col:"vehicules",title:"Camions en panne ou au garage",noAdd:1,base:v=>![ST_OK,ST_SS,ST_HS].includes(cv(v).statut),
+  sub:"Camions indisponibles aujourd'hui et en voie de remise en service : panne grave, maintenance ou garage, accident réparable. Les camions « panne sans solution » et « irréparable / HS » sont sortis du parc actif : voir Flotte, filtre « Hors parc actif ». Ils redeviennent disponibles dès que la panne est RÉPARÉE, la maintenance TERMINÉE ou le camion remis en service (même si sa localisation indique encore le garage).",
+  filters:[["statut","Statut technique",STATUTS.filter(s=>![ST_OK,ST_SS,ST_HS].includes(s)),v=>cv(v).statut]],sort:(a,b)=>num(cv(b).jours)-num(cv(a).jours),
   cols:[c_("Immatriculation",v=>plate(v.immat,false)),c_("N° de parc",v=>`<b>${esc(v.camion)}</b>`),c_("Statut",v=>pill(cv(v).statut)),c_("Motif",v=>esc(cv(v).motif),"w"),c_("Garage",v=>esc(cv(v).garage)),
    c_("Pièce",v=>esc(cv(v).piece)),c_("Chauffeur",v=>esc(v.chauffeur||"—")),c_("Localisation",v=>esc(v.loc||"—")),c_("Depuis",v=>fD(cv(v).depuis),"d"),c_("Jours",v=>cv(v).jours,"n"),
    c_("DA",v=>{const l=S.achats.filter(a=>a.veh===v.immat&&!["APPROUVÉE","REJETÉE"].includes(daSt(a)));return l.length?pill(l.length+" en cours","warn"):""})],
@@ -1665,7 +1668,7 @@ const LIST_R={
    c_("Engagement",h=>{const e=garEtat(h);return e==="Engagement signé"?pill("Signé","ok"):e==="Engagement à faire signer"?pill("À faire signer","warn"):""}),
    c_("Scans",h=>(h.scans||[]).length?"📎 "+h.scans.length:"","n")]},
  pannes:{col:"pannes",title:"Pannes",sub:"Gravité MINEURE : le camion reste opérationnel. GRAVE : il passe automatiquement EN PANNE – IMMOBILISÉ jusqu'au statut RÉPARÉE.",
-  filters:[["ouv","Afficher",["En cours","Réparées"],p=>p.statut==="RÉPARÉE"?"Réparées":"En cours"],["statut","Statut",LOCK.statutsPanne,p=>p.statut]],sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||"")),
+  filters:[["ouv","Afficher",["En cours","Sans solution","Réparées"],p=>pnRep(p)?"Réparées":p.statut==="PANNE SANS SOLUTION"?"Sans solution":"En cours"],["statut","Statut",LOCK.statutsPanne,p=>p.statut]],sort:(a,b)=>String(b.date||"").localeCompare(String(a.date||"")),
   cols:[c_("Date",p=>fD(p.date),"d"),c_("Camion",p=>plate(p.veh)),c_("Gravité",p=>p.type===PT_GR?pill("GRAVE","bad"):p.type===PT_MIN?pill("MINEURE","amb"):""),c_("Organe",p=>esc(p.classif)),c_("Catégorie",p=>esc(catPanne(p))),
    c_("Nature",p=>esc(p.nature),"w"),c_("Garage",p=>esc(p.garage)),c_("Pièce",p=>esc(p.piece)+(p.dispo?`<br><span class="muted">${esc(p.dispo)}</span>`:"")),c_("Statut",p=>pill(p.statut)),
    c_("Jours immob.",p=>C.pn[p.id].jours,"n"),c_("Retard (j)",p=>C.pn[p.id].retard,"n"),c_("Coût estimatif",p=>fM(p.cout),"n",{sum:p=>p.cout}),c_("Diagnostic / observations",p=>esc([p.diag,p.obs].filter(Boolean).join(" · ")),"w"),c_("Contrôles",p=>C.pn[p.id].ctrl.length?`<span class="anom">${esc(C.pn[p.id].ctrl.join(" · "))}</span>`:"","w")]},
@@ -1769,7 +1772,7 @@ function vDash(){
   const enMis=cnt(x=>x.mission!=="—"&&x.statut===ST_OK), charges=cnt(x=>x.sitcont==="Conteneur chargé");
   const pg=cnt(x=>x.statut===ST_PG), ss=cnt(x=>x.statut===ST_SS), ma=cnt(x=>x.statut===ST_MA), ar=cnt(x=>x.statut===ST_AR), hs=cnt(x=>x.statut===ST_HS);
   const libres=cnt(x=>x.situation==="Disponible"||x.situation==="En attente de mission");
-  const dispo=tot?ope/tot:0;const dcol=dispo<.7?"var(--bad)":dispo<.85?"#d97a00":"var(--ok)";
+  const hpa=ss+hs, act=tot-hpa;const dispo=act?ope/act:0;const dcol=dispo<.7?"var(--bad)":dispo<.85?"#d97a00":"var(--ok)";
   const sit=s=>cnt(x=>x.situation===s);
   const enServ=sit("En mission")+sit("En attente de chargement")+sit("En attente de déchargement")+sit("En retour");
   const indisp=sit("Au garage")+sit("Immobilisé")+sit("Accidenté")+sit("Hors service");
@@ -1796,13 +1799,13 @@ function vDash(){
   ${loading?`<div class="card empty">Chargement des données de la flotte…</div>`:!tot?`<div class="card empty">Aucun camion enregistré. Commencez par <a href="#flotte">ajouter vos camions</a>, ou importez votre classeur Excel depuis <a href="#parametres">Paramètres</a>.</div>`:""}
   <div class="sec-t">La flotte en un coup d'œil</div>
   <div class="tiles">
-    ${tile("Total flotte",tot,"Taux d'immobilisation : "+(tot?Math.round((1-dispo)*100):0)+" %","var(--navy)","flotte")}
+    ${tile("Total flotte",tot,hpa?`parc actif : ${act} (${hpa} hors parc)`:"Taux d'immobilisation : "+(act?Math.round((1-dispo)*100):0)+" %","var(--navy)","flotte")}
     ${tile("Opérationnels",ope,opeMin?`dont ${opeMin} avec panne mineure`:"aucune panne mineure","var(--ok)","flotte")}
     ${tile("En mission",enMis,`dont ${charges} chargés`,"#2f6fd6","missions")}
-    ${tile("En panne",pg+ss,`dont ${ss} sans solution`,"#d23142","pannes")}
+    ${tile("En panne",pg,"panne grave en cours de réparation","#d23142","indispo")}
     ${tile("Maintenance",ma,"au garage","#d97a00","maintenance")}
-    ${tile("Accidentés / HS",ar+hs,`dont ${hs} irréparable${hs>1?"s":""}`,"#8e5bb0","accidents")}
-    ${tile("Disponibilité",`<span style="color:${dcol}">${Math.round(dispo*100)} %</span>`,`libres maintenant : ${libres}`,dcol,"flotte")}
+    ${tile("Accidentés / HS",ar+hs+ss,`${ar} accidenté${ar>1?"s":""} réparable${ar>1?"s":""} · ${ss} sans solution · ${hs} irréparable${hs>1?"s":""}`,"#8e5bb0","accidents")}
+    ${tile("Disponibilité",`<span style="color:${dcol}">${Math.round(dispo*100)} %</span>`,`${ope} sur ${act} camions actifs${hpa?" (sans solution et HS exclus)":""}`,dcol,"flotte")}
   </div>
   <div class="sec-t">Situation de la flotte</div>
   <div class="g2">
@@ -1843,7 +1846,7 @@ function vDash(){
   </div>
   <div class="sec-t">Indicateurs de performance et coûts</div>
   <div class="g4">
-    <div class="panel"><h3>Flotte</h3><dl class="kv"><dt>Taux de disponibilité</dt><dd>${pct(dispo)}</dd><dt>Taux d'immobilisation</dt><dd>${pct(tot?1-dispo:0)}</dd><dt>Véhicules opérationnels</dt><dd>${ope}</dd><dt>Véhicules immobilisés</dt><dd>${tot-ope}</dd><dt>Véhicules accidentés</dt><dd>${ar+hs}</dd></dl></div>
+    <div class="panel"><h3>Flotte</h3><dl class="kv"><dt>Parc actif</dt><dd>${act} sur ${tot}</dd><dt>Taux de disponibilité</dt><dd>${pct(dispo)}</dd><dt>Taux d'immobilisation</dt><dd>${pct(act?1-dispo:0)}</dd><dt>Véhicules opérationnels</dt><dd>${ope}</dd><dt>Véhicules immobilisés</dt><dd>${act-ope}</dd><dt>Hors parc actif</dt><dd>${hpa} (sans solution ${ss}, HS ${hs})</dd><dt>Véhicules accidentés</dt><dd>${ar+hs}</dd></dl></div>
     <div class="panel"><h3>Maintenance</h3><dl class="kv"><dt>Nombre de pannes</dt><dd>${PN.filter(p=>p.veh).length}</dd><dt>Pannes graves</dt><dd>${PN.filter(p=>p.type===PT_GR).length}</dd><dt>Pannes mineures</dt><dd>${PN.filter(p=>p.type===PT_MIN).length}</dd><dt>Pannes sans solution</dt><dd>${PN.filter(p=>p.statut==="PANNE SANS SOLUTION").length}</dd><dt>Durée moy. d'immobilisation</dt><dd>${pj.length?fN(pj.reduce((a,b)=>a+b,0)/pj.length,1)+" j":"—"}</dd><dt>Coût total de maintenance</dt><dd>${fM(sumMA)}</dd><dt>Coût moyen / véhicule</dt><dd>${fM(tot?sumMA/tot:0)}</dd></dl></div>
     <div class="panel"><h3>Exploitation</h3><dl class="kv"><dt>Nombre de missions</dt><dd>${M.filter(m=>m.num).length}</dd><dt>Missions terminées</dt><dd>${M.filter(m=>m.statut==="TERMINÉE").length}</dd><dt>Missions en cours</dt><dd>${M.filter(m=>m.statut==="EN COURS").length}</dd><dt>Missions en retard</dt><dd>${M.filter(m=>c.mis[m.id].retard>0).length}</dd><dt>Conteneurs transportés</dt><dd>${CO.filter(k=>k.num).length}</dd><dt>Conteneurs chargés</dt><dd>${CO.filter(k=>k.chv==="CHARGÉ").length}</dd><dt>Conteneurs vides</dt><dd>${CO.filter(k=>k.chv==="VIDE").length}</dd></dl></div>
     <div class="panel"><h3>Coûts d'exploitation (${esc(sv.devise)})</h3><div class="bars">${costs.map(([l,n])=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><div class="tr"><div class="fl" style="width:${(n/cmx*100).toFixed(1)}%;--c:#d97a00;opacity:.3"></div><span class="lb">${esc(l)}</span></div><span class="nv">${fM(n)}</span></div>`).join("")}</div>
@@ -2030,7 +2033,7 @@ function closeForm(){$("#modal").innerHTML="";FORM=null}
 // Sortie du garage : si le camion n'a plus rien d'ouvert mais sa localisation indique encore un garage, demander où il se trouve maintenant
 function askNewLoc(immat){
   if(!canW("vehicules")||FORM)return;const v=S.vehicules.find(x=>x.immat===immat);if(!v||!/garage/i.test(v.loc||""))return;
-  const im=v.immat;const open=S.pannes.some(p=>p.veh===im&&p.type===PT_GR&&p.statut!=="RÉPARÉE")||S.maintenances.some(m=>m.veh===im&&m.statut==="EN COURS")||S.accidents.some(a=>a.veh===im&&(a.cat===AC_HS||(a.cat===AC_R&&!a.reel)))||(S.garage||[]).some(f=>f.veh===im&&fgOpenRec(f));
+  const im=v.immat;const open=S.pannes.some(p=>p.veh===im&&p.type===PT_GR&&!pnRep(p))||S.maintenances.some(m=>m.veh===im&&m.statut==="EN COURS")||S.accidents.some(a=>a.veh===im&&(a.cat===AC_HS||(a.cat===AC_R&&!a.reel)))||(S.garage||[]).some(f=>f.veh===im&&fgOpenRec(f));
   if(open)return;
   const lieux=opts("@lieux").filter(x=>!/garage/i.test(x));
   $("#modal").innerHTML=`<div class="ov" id="ov"><div class="mod" role="dialog" aria-modal="true" aria-labelledby="mt" style="max-width:480px">
@@ -2291,8 +2294,8 @@ const nb=(f,o={})=>({sum:f,plain:1,...o});
 function rpSituation(){
   const V=rpVeh();const ok=V.filter(v=>cv(v).statut===ST_OK), ko=V.filter(v=>cv(v).statut!==ST_OK);
   const enMis=ok.filter(v=>cv(v).mission!=="—").length, libres=ok.filter(v=>["Disponible","En attente de mission"].includes(cv(v).situation)).length;
-  const taux=V.length?Math.round(ok.length/V.length*100):0;
-  const head=`<div class="tiles">${tile("Camions",V.length,"","var(--navy)")}${tile("Opérationnels",ok.length,taux+" % de la flotte","var(--ok)")}${tile("En mission",enMis,"","#2f6fd6")}${tile("Disponibles",libres,"sans mission en cours","#4f8f5f")}${tile("Indisponibles",ko.length,"garage, panne, accident","var(--bad)")}</div>`;
+  const hpa=V.filter(v=>[ST_SS,ST_HS].includes(cv(v).statut)).length, act=V.length-hpa;const taux=act?Math.round(ok.length/act*100):0;
+  const head=`<div class="tiles">${tile("Camions",V.length,hpa?`parc actif : ${act} (${hpa} hors parc)`:"","var(--navy)")}${tile("Opérationnels",ok.length,taux+" % du parc actif","var(--ok)")}${tile("En mission",enMis,"","#2f6fd6")}${tile("Disponibles",libres,"sans mission en cours","#4f8f5f")}${tile("Indisponibles",ko.length-hpa,"garage, panne, accident réparable","var(--bad)")}${hpa?tile("Hors parc actif",hpa,"panne sans solution ou HS","#3a414c"):""}</div>`;
   const sits=SITUATIONS.map(s=>({s,n:V.filter(v=>cv(v).situation===s).length})).filter(x=>x.n);
   const locs=[...new Set(V.map(v=>v.loc||"Non renseignée"))].map(l=>({l,n:V.filter(v=>(v.loc||"Non renseignée")===l).length,ok:V.filter(v=>(v.loc||"Non renseignée")===l&&cv(v).statut===ST_OK).length})).sort((a,b)=>b.n-a.n);
   const rep=`<div class="rp-grid">${rpSec("Répartition par situation",sits,[c_("Situation",x=>pill(x.s)),c_("Camions",x=>x.n,"n",nb(x=>x.n))],{count:false,sheet:"Par situation"})}
@@ -2408,7 +2411,8 @@ function rpPannes(){
 function rpAchats(){
   const pr=rpPeriod();const inP=s=>pr.all||(dnum(s)!=null&&dnum(s)>=pr.a&&dnum(s)<=pr.b);const dev=P.seuils.devise||"GNF";
   const F={"":r=>daSt(r)!=="BROUILLON",APPR:r=>daSt(r)==="APPROUVÉE",PAYEE:r=>!!payOf(r),APAYER:r=>daSt(r)==="APPROUVÉE"&&!payOf(r),COURS:r=>["SOUMISE","VALIDÉE"].includes(daSt(r)),REJ:r=>daSt(r)==="REJETÉE"}[RP.dast||""];
-  const A=S.achats.filter(r=>F(r)&&inP(r.date)&&(!RP.veh||r.veh===RP.veh)).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.num).localeCompare(String(b.num),"fr",{numeric:true}));
+  const PF={"":()=>true,T:r=>!partOfVeh(r.veh),P:r=>!!partOfVeh(r.veh)}[RP.daprop||""]||(()=>true);
+  const A=S.achats.filter(r=>F(r)&&PF(r)&&inP(r.date)&&(!RP.veh||r.veh===RP.veh)).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||String(a.num).localeCompare(String(b.num),"fr",{numeric:true}));
   const appr=A.filter(r=>daSt(r)==="APPROUVÉE"),payees=A.filter(r=>payOf(r));
   const head=`<div class="tiles">${tile("Demandes",A.length,"","var(--navy)")}${tile("Montant total",fM(sum(A,r=>r.montant)),esc(dev),"#2f6fd6")}${tile("Approuvées",fM(sum(appr,r=>r.montant)),appr.length+" DA","var(--ok)")}${tile("Payées",fM(sum(payees,r=>r.montant)),payees.length+" DA","#4f8f5f")}${tile("Reste à payer",fM(sum(appr.filter(r=>!payOf(r)),r=>r.montant)),appr.filter(r=>!payOf(r)).length+" DA approuvée(s)","#d97a00")}${tile("En cours",A.filter(r=>["SOUMISE","VALIDÉE"].includes(daSt(r))).length,"à vérifier / approuver","#8e5bb0")}</div>`;
   const pv=r=>C.vByImmat[r.veh];
@@ -2598,7 +2602,7 @@ function vRapports(){
   const body={situation:rpSituation,immob:rpImmob,couts:rpCouts,voyages:rpVoyages,pannes:rpPannes,dossier:rpDossier,achats:rpAchats,partenaire:rpPart,carbdos:rpCarbDos}[RP.type]();
   const now=new Date();const who=ME&&(ME.nom||ME.email)||"";
   const perLab=noPer?`Situation au ${now.toLocaleDateString("fr-FR")} à ${now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}`:pr.lab;
-  RP_TITLE=isPart?`${RP.part?"Relevé partenaire "+RP.part+(RP.pveh?" – "+RP.pveh:""):"Situation des partenaires"} – ${pr.lab}`:isCD?`Situation du carburant par dossier de transit${(RP.dosl||[]).length?" – "+RP.dosl.join(", "):""} – ${fD(TODAY)}`:RP.type==="achats"?`Récapitulatif des demandes d'achat – ${pr.lab}${RP.veh?" – "+RP.veh:""}`:isDos?`${RP.dos?"Situation du dossier "+RP.dos:"Situation des dossiers de transit"} – ${fD(TODAY)}`:`${t[1]} – ${noPer?fD(TODAY):pr.lab}${RP.veh?" – "+RP.veh:""}`;
+  RP_TITLE=isPart?`${RP.part?"Relevé partenaire "+RP.part+(RP.pveh?" – "+RP.pveh:""):"Situation des partenaires"} – ${pr.lab}`:isCD?`Situation du carburant par dossier de transit${(RP.dosl||[]).length?" – "+RP.dosl.join(", "):""} – ${fD(TODAY)}`:RP.type==="achats"?`Récapitulatif des demandes d'achat${RP.daprop==="T"?" (hors partenaires)":RP.daprop==="P"?" (camions partenaires)":""} – ${pr.lab}${RP.veh?" – "+RP.veh:""}`:isDos?`${RP.dos?"Situation du dossier "+RP.dos:"Situation des dossiers de transit"} – ${fD(TODAY)}`:`${t[1]} – ${noPer?fD(TODAY):pr.lab}${RP.veh?" – "+RP.veh:""}`;
   return`<div class="ph noprint"><div><h1>Rapports</h1><p>Choisissez un rapport et une période, puis « Imprimer / PDF » pour l'imprimer ou l'enregistrer en PDF. « Excel » télécharge les mêmes tableaux.</p></div>
     <div class="acts"><button class="btn pri" id="rpPrint">Imprimer / PDF</button><button class="btn" id="rpXls">Excel</button></div></div>
   <div class="tb noprint rp-ctl">
@@ -2606,7 +2610,7 @@ function vRapports(){
     ${noPer?"":`<select id="rpPer" aria-label="Période">${RP_PER.map(x=>`<option value="${x[0]}"${x[0]===RP.per?" selected":""}>${esc(x[1])}</option>`).join("")}</select>
     ${RP.per==="perso"?`<label class="rp-ref">Du <input type="date" id="rpDu" value="${esc(RP.du)}" aria-label="Date de début"></label><label class="rp-ref">au <input type="date" id="rpAu" value="${esc(RP.au)}" aria-label="Date de fin"></label>`:RP.per==="tout"?"":`<label class="rp-ref">${RP.per==="semaine"?"Semaine du":RP.per==="mois"?"Mois de":"Année de"} <input type="date" id="rpRef" value="${esc(RP.ref)}" aria-label="Date de référence"></label>
     <button class="btn sm" data-rpstep="-1" aria-label="Période précédente">‹</button><button class="btn sm" data-rpstep="1" aria-label="Période suivante">›</button>`}`}
-    ${RP.type==="achats"?`<select id="rpDaSt" aria-label="Statut des demandes">${[["","Toutes (hors brouillons)"],["APPR","Approuvées (payées ou non)"],["PAYEE","Payées (archivées)"],["APAYER","Approuvées à payer"],["COURS","En cours de validation"],["REJ","Rejetées"]].map(x=>`<option value="${x[0]}"${x[0]===RP.dast?" selected":""}>${esc(x[1])}</option>`).join("")}</select>`:""}
+    ${RP.type==="achats"?`<select id="rpDaSt" aria-label="Statut des demandes">${[["","Toutes (hors brouillons)"],["APPR","Approuvées (payées ou non)"],["PAYEE","Payées (archivées)"],["APAYER","Approuvées à payer"],["COURS","En cours de validation"],["REJ","Rejetées"]].map(x=>`<option value="${x[0]}"${x[0]===RP.dast?" selected":""}>${esc(x[1])}</option>`).join("")}</select><select id="rpDaProp" aria-label="Propriété des camions">${[["","Tous les camions (Totrans + partenaires)"],["T","Camions Totrans seulement (hors partenaires)"],["P","Camions partenaires seulement"]].map(x=>`<option value="${x[0]}"${x[0]===(RP.daprop||"")?" selected":""}>${esc(x[1])}</option>`).join("")}</select>`:""}
     ${isPart?`<select id="rpPart" aria-label="Partenaire"><option value="">Tous les partenaires (synthèse)</option>${opts("@partenaires").map(n=>`<option${n===RP.part?" selected":""}>${esc(n)}</option>`).join("")}</select>${RP.part?`<select id="rpPVeh" aria-label="Camion du partenaire"><option value="">Tous ses camions</option>${partVehs(partByNom(RP.part)).map(v=>`<option value="${esc(v.immat)}"${v.immat===RP.pveh?" selected":""}>${esc(v.immat)}${v.camion?" · "+esc(v.camion):""}</option>`).join("")}</select>`:""}`:
     isCD?`<span class="rpdos"><input id="rpDosIn" list="dl_rpdos" autocomplete="off" placeholder="N° de dossier (ou début)…" aria-label="Ajouter un dossier de transit"><datalist id="dl_rpdos">${dossiers().map(d=>`<option value="${esc(d)}">`).join("")}</datalist><button class="btn sm" id="rpDosAdd" type="button">Ajouter</button>
       ${(RP.dosl||[]).map((d,i)=>`<span class="chip">${esc(d)}<button data-rmdos="${i}" type="button" aria-label="Retirer ${esc(d)}">×</button></span>`).join("")}${(RP.dosl||[]).length?`<button class="btn sm" id="rpDosClr" type="button">Tous les dossiers</button>`:`<span class="muted" style="font-size:13px">Tous les dossiers</span>`}</span>`:
@@ -2623,7 +2627,7 @@ function rpStep(k){const d=new Date((dnum(RP.ref)??T)*864e5);
   RP.ref=isoOf(Math.round(d.getTime()/864e5));schedule(true)}
 function bindRapports(){
   const on=(id,f)=>{const e=$("#"+id);if(e)e.onchange=()=>{f(e.value);schedule(true)}};
-  on("rpType",v=>RP.type=v);on("rpPer",v=>RP.per=v);on("rpRef",v=>{if(v)RP.ref=v});on("rpVeh",v=>RP.veh=v);on("rpDos",v=>RP.dos=v);on("rpDu",v=>{if(v)RP.du=v});on("rpAu",v=>{if(v)RP.au=v});on("rpDaSt",v=>RP.dast=v);on("rpPart",v=>{RP.part=v;RP.pveh=""});on("rpPVeh",v=>RP.pveh=v);
+  on("rpType",v=>RP.type=v);on("rpPer",v=>RP.per=v);on("rpRef",v=>{if(v)RP.ref=v});on("rpVeh",v=>RP.veh=v);on("rpDos",v=>RP.dos=v);on("rpDu",v=>{if(v)RP.du=v});on("rpAu",v=>{if(v)RP.au=v});on("rpDaSt",v=>RP.dast=v);on("rpDaProp",v=>RP.daprop=v);on("rpPart",v=>{RP.part=v;RP.pveh=""});on("rpPVeh",v=>RP.pveh=v);
   const di=$("#rpDosIn"),add=()=>{const v=(di.value||"").trim();if(!v)return;const all=dossiers();let l=all.includes(v)?[v]:all.filter(d=>nrm(d).includes(nrm(v)));if(!l.length){toast("Aucun dossier ne correspond à « "+v+" »");return}RP.dosl=[...new Set([...(RP.dosl||[]),...l])];schedule(true)};
   if(di){di.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};di.onchange=()=>{if(dossiers().includes(di.value.trim()))add()};$("#rpDosAdd").onclick=add}
   const dc=$("#rpDosClr");if(dc)dc.onclick=()=>{RP.dosl=[];schedule(true)};
